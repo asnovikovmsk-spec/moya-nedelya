@@ -91,9 +91,9 @@ void main() {
 
     final screenCenter = tester.getCenter(find.byType(Scaffold));
     final artCenter = tester.getCenter(
-      find.byKey(const ValueKey<String>('welcome_art_optical_center')),
+      find.byKey(const ValueKey<String>('welcome_art_center')),
     );
-    expect(artCenter.dx - screenCenter.dx, closeTo(9.825, .5));
+    expect(artCenter.dx - screenCenter.dx, closeTo(0, .1));
 
     await expectLater(
       find.byType(MaterialApp),

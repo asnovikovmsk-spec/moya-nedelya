@@ -64,18 +64,14 @@ class _PlannerSplashScreenState extends State<PlannerSplashScreen>
     final palette = context.planner;
     return Scaffold(
       backgroundColor: palette.canvas,
-      body: SizedBox.expand(
-        child: PlannerAmbientBackground(
+      body: PlannerAmbientBackground(
+        child: SizedBox.expand(
           child: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final artSize = (constraints.maxWidth * .72).clamp(
                   210.0,
                   320.0,
-                );
-                final artOpticalOffset = (constraints.maxWidth * .025).clamp(
-                  7.0,
-                  12.0,
                 );
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(28, 22, 28, 26),
@@ -86,18 +82,13 @@ class _PlannerSplashScreenState extends State<PlannerSplashScreen>
                         opacity: _artOpacity,
                         child: ScaleTransition(
                           scale: _artScale,
-                          child: Transform.translate(
-                            offset: Offset(artOpticalOffset, 0),
-                            child: Image.asset(
-                              key: const ValueKey<String>(
-                                'welcome_art_optical_center',
-                              ),
-                              'assets/illustrations/welcome_planner_optimized.png',
-                              width: artSize,
-                              height: artSize,
-                              fit: BoxFit.contain,
-                              filterQuality: FilterQuality.high,
-                            ),
+                          child: Image.asset(
+                            key: const ValueKey<String>('welcome_art_center'),
+                            'assets/illustrations/welcome_planner_optimized.png',
+                            width: artSize,
+                            height: artSize,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
                           ),
                         ),
                       ),

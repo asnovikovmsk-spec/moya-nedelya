@@ -296,8 +296,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Спокойный план. Видимый прогресс.'), findsOneWidget);
+    expect(find.text('ПЛАН · ФОКУС · РИТМ'), findsNothing);
     expect(
-      find.image(const AssetImage('assets/illustrations/welcome_planner.png')),
+      find.image(
+        const AssetImage('assets/illustrations/welcome_planner_optimized.png'),
+      ),
       findsOneWidget,
     );
 
@@ -340,6 +343,13 @@ void main() {
           .dy,
       lessThan(tester.getTopLeft(find.byTooltip('Быстро добавить')).dy),
     );
+    final plusBottom = tester
+        .getBottomRight(
+          find.byKey(const ValueKey<String>('add_to_backlog_fab')),
+        )
+        .dy;
+    final quickTop = tester.getTopLeft(find.byTooltip('Быстро добавить')).dy;
+    expect(quickTop - plusBottom, greaterThanOrEqualTo(18));
 
     await tester.tap(find.byTooltip('Перейти к дате').first);
     await tester.pumpAndSettle();

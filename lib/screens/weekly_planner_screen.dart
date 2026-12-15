@@ -1141,6 +1141,10 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
     final visibleDays = _visibleDays;
     final periodTasks = visibleDays.expand(_tasksForDay).toList();
     final completed = periodTasks.where((task) => task.isCompleted).length;
+    const drawerHeaderStart = Color(0xFF20291F);
+    const drawerHeaderEnd = Color(0xFF4A5E45);
+    const drawerHeaderText = Color(0xFFFFFCF4);
+    const drawerHeaderMuted = Color(0xFFE2E9DD);
 
     return Scaffold(
       drawerEdgeDragWidth: 42,
@@ -1161,14 +1165,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      context.planner.ink,
-                      Color.lerp(
-                        context.planner.ink,
-                        context.planner.sage,
-                        .42,
-                      )!,
-                    ],
+                    colors: [drawerHeaderStart, drawerHeaderEnd],
                   ),
                   borderRadius: const BorderRadius.only(
                     bottomRight: Radius.circular(38),
@@ -1196,7 +1193,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                           child: Text(
                             'УР. ${levelStatusFor(_progress.points).level}',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: drawerHeaderText,
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
                               letterSpacing: .7,
@@ -1209,7 +1206,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                     const Text(
                       'Моя неделя',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: drawerHeaderText,
                         fontSize: 29,
                         height: 1.05,
                         letterSpacing: -1,
@@ -1219,10 +1216,10 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                     const SizedBox(height: 5),
                     Text(
                       'Пространство для спокойного фокуса',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: .68),
+                      style: const TextStyle(
+                        color: drawerHeaderMuted,
                         fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -1457,7 +1454,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                   ),
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(14, 2, 14, 154),
+                    padding: const EdgeInsets.fromLTRB(14, 2, 14, 170),
                     itemCount: visibleDays.length,
                     itemBuilder: (context, index) {
                       final day = visibleDays[index];
@@ -1520,9 +1517,9 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: context.planner.surface,
+                  color: context.planner.ink,
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: context.planner.line),
+                  border: Border.all(color: Colors.transparent),
                   boxShadow: [
                     BoxShadow(
                       color: context.planner.shadow,
@@ -1534,12 +1531,12 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                 child: Icon(
                   Icons.add_rounded,
                   size: 29,
-                  color: context.planner.sage,
+                  color: context.planner.surface,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(height: 20),
           Tooltip(
             message: 'Быстро добавить',
             child: PlannerPressable(

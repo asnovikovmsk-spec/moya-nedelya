@@ -72,36 +72,13 @@ class _PlannerSplashScreenState extends State<PlannerSplashScreen>
                 padding: const EdgeInsets.fromLTRB(28, 22, 28, 26),
                 child: Column(
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: palette.surface.withValues(alpha: .72),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: palette.line),
-                        ),
-                        child: Text(
-                          'ПЛАН · ФОКУС · РИТМ',
-                          style: TextStyle(
-                            color: palette.sage,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                      ),
-                    ),
                     const Spacer(),
                     FadeTransition(
                       opacity: _artOpacity,
                       child: ScaleTransition(
                         scale: _artScale,
                         child: Image.asset(
-                          'assets/illustrations/welcome_planner.png',
+                          'assets/illustrations/welcome_planner_optimized.png',
                           width: artSize,
                           height: artSize,
                           fit: BoxFit.contain,

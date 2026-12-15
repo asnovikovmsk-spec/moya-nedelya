@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weekly_task_manager/design/planner_design.dart';
 import 'package:weekly_task_manager/main.dart';
 import 'package:weekly_task_manager/models/planner_extras.dart';
 import 'package:weekly_task_manager/models/planner_task.dart';
@@ -7,6 +8,7 @@ import 'package:weekly_task_manager/models/player_progress.dart';
 import 'package:weekly_task_manager/services/progress_store.dart';
 import 'package:weekly_task_manager/services/reminder_service.dart';
 import 'package:weekly_task_manager/services/task_store.dart';
+import 'package:weekly_task_manager/screens/planner_splash_screen.dart';
 import 'package:weekly_task_manager/widgets/planner_features_sheet.dart';
 import 'package:weekly_task_manager/widgets/planner_guide_sheet.dart';
 import 'package:weekly_task_manager/widgets/task_editor_sheet.dart';
@@ -70,6 +72,31 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('premium welcome splash', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(393, 873));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PlannerTheme.create(Brightness.light),
+        home: PlannerSplashScreen(onFinished: () {}),
+      ),
+    );
+    await tester.runAsync(() async {
+      await precacheImage(
+        const AssetImage(
+          'assets/illustrations/welcome_planner_optimized.png',
+        ),
+        tester.element(find.byType(PlannerSplashScreen)),
+      );
+    });
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_splash.png'),
+    );
+  });
+
   testWidgets('premium light surfaces', (tester) async {
     await pumpPlanner(tester);
     await expectLater(
@@ -90,6 +117,22 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/premium_main_dark.png'),
+    );
+
+    await tester.tap(find.byType(DrawerButton));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_drawer_dark.png'),
+    );
+    Navigator.of(tester.element(find.byType(Drawer))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Достижения и уровень').first);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_achievements_dark.png'),
     );
   });
 

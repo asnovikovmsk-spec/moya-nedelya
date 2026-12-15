@@ -362,11 +362,19 @@ class _LevelSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [context.planner.ink, context.planner.sage],
+          colors: [Color(0xFF20291F), Color(0xFF4A5E45)],
         ),
+        border: Border.all(color: const Color(0xFF667860)),
+        boxShadow: [
+          BoxShadow(
+            color: context.planner.shadow,
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(28),
           topRight: Radius.circular(18),
@@ -425,7 +433,7 @@ class _LevelSummary extends StatelessWidget {
                   : '${status.pointsInLevel} / ${status.pointsForNextLevel} '
                         'до уровня ${status.level + 1}',
               style: const TextStyle(
-                color: Colors.white70,
+                color: Color(0xFFE2E9DD),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -436,12 +444,12 @@ class _LevelSummary extends StatelessWidget {
             children: [
               Text(
                 '${progress.totalCompleted} выполнено',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                style: const TextStyle(color: Color(0xFFE2E9DD), fontSize: 12),
               ),
               const Spacer(),
               Text(
                 '${progress.totalMoves} переносов',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                style: const TextStyle(color: Color(0xFFE2E9DD), fontSize: 12),
               ),
             ],
           ),

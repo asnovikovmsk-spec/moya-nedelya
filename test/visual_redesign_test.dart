@@ -83,9 +83,7 @@ void main() {
     );
     await tester.runAsync(() async {
       await precacheImage(
-        const AssetImage(
-          'assets/illustrations/welcome_planner_optimized.png',
-        ),
+        const AssetImage('assets/illustrations/welcome_planner_optimized.png'),
         tester.element(find.byType(PlannerSplashScreen)),
       );
     });
@@ -99,6 +97,29 @@ void main() {
 
   testWidgets('premium light surfaces', (tester) async {
     await pumpPlanner(tester);
+
+    final weekSegment = tester.getSize(
+      find.byKey(const ValueKey<String>('view_segment_week')),
+    );
+    final monthSegment = tester.getSize(
+      find.byKey(const ValueKey<String>('view_segment_month')),
+    );
+    final weekSurface = tester.getSize(
+      find.byKey(const ValueKey<String>('view_selection_surface_Неделя')),
+    );
+    expect(weekSegment.width, closeTo(monthSegment.width, .1));
+    expect(weekSegment.width, greaterThan(150));
+    expect(weekSurface.height, closeTo(40, .1));
+
+    await tester.tap(find.text('Месяц'));
+    await tester.pumpAndSettle();
+    final monthSurface = tester.getSize(
+      find.byKey(const ValueKey<String>('view_selection_surface_Месяц')),
+    );
+    expect(monthSurface.height, closeTo(40, .1));
+    await tester.tap(find.text('Неделя'));
+    await tester.pumpAndSettle();
+
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/premium_main_light.png'),

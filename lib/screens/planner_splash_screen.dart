@@ -63,57 +63,63 @@ class _PlannerSplashScreenState extends State<PlannerSplashScreen>
   Widget build(BuildContext context) {
     final palette = context.planner;
     return Scaffold(
-      body: PlannerAmbientBackground(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final artSize = (constraints.maxWidth * .72).clamp(210.0, 320.0);
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(28, 22, 28, 26),
-                child: Column(
-                  children: [
-                    const Spacer(),
-                    FadeTransition(
-                      opacity: _artOpacity,
-                      child: ScaleTransition(
-                        scale: _artScale,
-                        child: Image.asset(
-                          'assets/illustrations/welcome_planner_optimized.png',
-                          width: artSize,
-                          height: artSize,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.high,
+      backgroundColor: palette.canvas,
+      body: SizedBox.expand(
+        child: PlannerAmbientBackground(
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final artSize = (constraints.maxWidth * .72).clamp(
+                  210.0,
+                  320.0,
+                );
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 22, 28, 26),
+                  child: Column(
+                    children: [
+                      const Spacer(),
+                      FadeTransition(
+                        opacity: _artOpacity,
+                        child: ScaleTransition(
+                          scale: _artScale,
+                          child: Image.asset(
+                            'assets/illustrations/welcome_planner_optimized.png',
+                            width: artSize,
+                            height: artSize,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    FadeTransition(
-                      opacity: _copyOpacity,
-                      child: SlideTransition(
-                        position: _copyOffset,
-                        child: Column(
-                          children: [
-                            Text(
-                              'Моя неделя',
-                              style: Theme.of(context).textTheme.displaySmall
-                                  ?.copyWith(letterSpacing: -1.6),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Спокойный план. Видимый прогресс.',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: palette.inkMuted),
-                            ),
-                          ],
+                      const SizedBox(height: 8),
+                      FadeTransition(
+                        opacity: _copyOpacity,
+                        child: SlideTransition(
+                          position: _copyOffset,
+                          child: Column(
+                            children: [
+                              Text(
+                                'Моя неделя',
+                                style: Theme.of(context).textTheme.displaySmall
+                                    ?.copyWith(letterSpacing: -1.6),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Спокойный план. Видимый прогресс.',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: palette.inkMuted),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const Spacer(),
-                  ],
-                ),
-              );
-            },
+                      const Spacer(),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

@@ -2087,6 +2087,7 @@ class _ViewSwitcher extends StatelessWidget {
           children: [
             Expanded(
               child: _ViewOption(
+                key: const ValueKey<String>('view_segment_week'),
                 selected: value == _PlannerView.week,
                 icon: Icons.view_week_outlined,
                 label: 'Неделя',
@@ -2095,6 +2096,7 @@ class _ViewSwitcher extends StatelessWidget {
             ),
             Expanded(
               child: _ViewOption(
+                key: const ValueKey<String>('view_segment_month'),
                 selected: value == _PlannerView.month,
                 icon: Icons.calendar_view_month_rounded,
                 label: 'Месяц',
@@ -2110,6 +2112,7 @@ class _ViewSwitcher extends StatelessWidget {
 
 class _ViewOption extends StatelessWidget {
   const _ViewOption({
+    super.key,
     required this.selected,
     required this.icon,
     required this.label,
@@ -2126,6 +2129,9 @@ class _ViewOption extends StatelessWidget {
     onTap: onTap,
     borderRadius: 16,
     child: AnimatedContainer(
+      key: ValueKey<String>('view_selection_surface_$label'),
+      width: double.infinity,
+      height: double.infinity,
       duration: PlannerMotion.standard,
       curve: PlannerMotion.curve,
       decoration: BoxDecoration(

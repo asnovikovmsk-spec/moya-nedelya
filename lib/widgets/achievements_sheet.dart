@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design/planner_design.dart';
 import '../models/planner_task.dart';
 import '../models/player_progress.dart';
 
@@ -222,13 +223,13 @@ class _AchievementsSheet extends StatelessWidget {
     final achievements = achievementsFor(progress);
     final unlocked = achievements.where((item) => item.unlocked).length;
     return DraggableScrollableSheet(
-      initialChildSize: 0.88,
+      initialChildSize: 0.93,
       minChildSize: 0.62,
       maxChildSize: 0.96,
       expand: false,
       builder: (context, controller) => Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        color: context.planner.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
         clipBehavior: Clip.antiAlias,
         child: CustomScrollView(
           controller: controller,
@@ -242,7 +243,7 @@ class _AchievementsSheet extends StatelessWidget {
                       width: 42,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.outlineVariant,
+                        color: context.planner.line,
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
@@ -250,17 +251,27 @@ class _AchievementsSheet extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          width: 48,
-                          height: 48,
+                          width: 54,
+                          height: 54,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFF0B449), Color(0xFFE88145)],
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                context.planner.amber,
+                                context.planner.coral,
+                              ],
                             ),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(22),
+                              topRight: Radius.circular(13),
+                              bottomLeft: Radius.circular(13),
+                              bottomRight: Radius.circular(22),
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.emoji_events_rounded,
-                            color: Colors.white,
+                          child: Image.asset(
+                            'assets/illustrations/focus_orb.png',
+                            fit: BoxFit.contain,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -270,23 +281,23 @@ class _AchievementsSheet extends StatelessWidget {
                             children: [
                               Text(
                                 'Достижения',
-                                style: Theme.of(context).textTheme.headlineSmall
-                                    ?.copyWith(fontWeight: FontWeight.w900),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium,
                               ),
                               Text(
                                 'Открыто $unlocked из ${achievements.length}',
                                 style: TextStyle(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+                                  color: context.planner.inkMuted,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        IconButton(
+                        PlannerIconButton(
                           onPressed: () => Navigator.pop(context),
-                          icon: const Icon(Icons.close_rounded),
+                          icon: Icons.close_rounded,
+                          tooltip: 'Закрыть',
                         ),
                       ],
                     ),
@@ -317,11 +328,11 @@ class _AchievementsSheet extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
               sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 220,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  mainAxisExtent: 178,
+                  mainAxisExtent: 184,
                 ),
                 itemCount: achievements.length,
                 itemBuilder: (context, index) =>
@@ -344,25 +355,36 @@ class _LevelSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = levelStatusFor(progress.points);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF647A58), Color(0xFF9A845B)],
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [context.planner.ink, context.planner.sage],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(28),
+          topRight: Radius.circular(18),
+          bottomLeft: Radius.circular(18),
+          bottomRight: Radius.circular(28),
+        ),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              Text(
-                'Уровень ${status.level}',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
+              Expanded(
+                child: Text(
+                  'Уровень ${status.level}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               const Icon(Icons.stars_rounded, color: Color(0xFFFFD86B)),
               const SizedBox(width: 5),
               Text(
@@ -645,10 +667,14 @@ class _AnalyticsDashboard extends StatelessWidget {
                     color: Color(0xFF578B78),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    '${progress.focusSessions} фокус-сессий · '
-                    '${progress.focusMinutes} минут',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  Expanded(
+                    child: Text(
+                      '${progress.focusSessions} фокус-сессий · '
+                      '${progress.focusMinutes} минут',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
                 ],
               ),

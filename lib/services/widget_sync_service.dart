@@ -21,7 +21,7 @@ class WidgetSyncService {
     try {
       return await _channel.invokeMethod<bool>('consumeQuickAddLaunch') ??
           false;
-    } on PlatformException {
+    } on Object {
       return false;
     }
   }
@@ -45,7 +45,7 @@ class WidgetSyncService {
         'completed': today.where((task) => task.isCompleted).length,
         'total': today.length,
       });
-    } on PlatformException {
+    } on Object {
       // The service is Android-only; other platforms keep working normally.
     }
   }

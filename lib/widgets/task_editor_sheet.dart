@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../design/planner_design.dart';
+import '../design/planner_glyphs.dart';
 import '../models/planner_task.dart';
 import '../models/planner_extras.dart';
 import 'task_visuals.dart';
@@ -55,12 +57,12 @@ Future<TaskEditorResult?> showTaskEditor(
     backgroundColor: Colors.transparent,
     builder: (_) => DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.92,
+      initialChildSize: 0.94,
       minChildSize: 0.28,
       maxChildSize: 0.98,
       shouldCloseOnMinExtent: true,
       snap: true,
-      snapSizes: const <double>[0.55, 0.92],
+      snapSizes: const <double>[0.55, 0.94],
       builder: (_, controller) => TaskEditorSheet(
         task: task,
         initialDay: initialDay,
@@ -295,17 +297,17 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: theme.colorScheme.surface,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      color: context.planner.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
         key: const ValueKey<String>('task_editor_scroll'),
         controller: widget.scrollController,
         padding: EdgeInsets.fromLTRB(
-          18,
+          20,
           12,
-          18,
-          30 + MediaQuery.viewInsetsOf(context).bottom,
+          20,
+          36 + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -314,22 +316,55 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
             Center(
               child: Container(
                 key: const ValueKey<String>('task_editor_handle'),
-                width: 40,
-                height: 4,
+                width: 44,
+                height: 5,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.outlineVariant,
+                  color: context.planner.line,
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
             ),
-            const SizedBox(height: 15),
-            Text(
-              widget.task == null ? 'Новая задача' : 'Задача',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w900,
-              ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: context.planner.sageSoft,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(20),
+                      topRight: Radius.circular(12),
+                      bottomLeft: Radius.circular(12),
+                      bottomRight: Radius.circular(20),
+                    ),
+                  ),
+                  child: Icon(
+                    widget.task == null
+                        ? Icons.add_task_rounded
+                        : Icons.tune_rounded,
+                    color: context.planner.sage,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.task == null ? 'Новая задача' : 'Редактирование',
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      Text(
+                        'Соберите понятный следующий шаг',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
             TextField(
               controller: _titleController,
               autofocus: widget.task == null,
@@ -352,7 +387,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                 alignLabelWithHint: true,
               ),
             ),
-            const SizedBox(height: 17),
+            const SizedBox(height: 22),
             _SectionTitle(title: 'Приоритет', icon: Icons.flag_rounded),
             const SizedBox(height: 8),
             LayoutBuilder(
@@ -404,7 +439,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                 ),
               ),
             ],
-            const SizedBox(height: 15),
+            const SizedBox(height: 20),
             _SettingTile(
               icon: Icons.calendar_month_rounded,
               title: 'Добавить в план',
@@ -454,20 +489,16 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                 spacing: 7,
                 runSpacing: 7,
                 children: [
-                  ChoiceChip(
-                    label: const Text('Не повторять'),
+                  PlannerChoicePill(
+                    label: 'Не повторять',
                     selected: _recurrencePattern == null,
-                    showCheckmark: false,
-                    onSelected: (_) =>
-                        setState(() => _recurrencePattern = null),
+                    onTap: () => setState(() => _recurrencePattern = null),
                   ),
                   for (final pattern in RecurrencePattern.values)
-                    ChoiceChip(
-                      label: Text(pattern.label),
+                    PlannerChoicePill(
+                      label: pattern.label,
                       selected: _recurrencePattern == pattern,
-                      showCheckmark: false,
-                      onSelected: (_) =>
-                          setState(() => _recurrencePattern = pattern),
+                      onTap: () => setState(() => _recurrencePattern = pattern),
                     ),
                 ],
               ),
@@ -477,13 +508,19 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                   spacing: 6,
                   children: List<Widget>.generate(7, (index) {
                     final weekday = index + 1;
-                    return FilterChip(
-                      label: Text(
-                        const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][index],
-                      ),
+                    return PlannerChoicePill(
+                      label: const [
+                        'Пн',
+                        'Вт',
+                        'Ср',
+                        'Чт',
+                        'Пт',
+                        'Сб',
+                        'Вс',
+                      ][index],
                       selected: _customWeekdays.contains(weekday),
-                      showCheckmark: false,
-                      onSelected: (selected) => setState(() {
+                      onTap: () => setState(() {
+                        final selected = !_customWeekdays.contains(weekday);
                         selected
                             ? _customWeekdays.add(weekday)
                             : _customWeekdays.remove(weekday);
@@ -554,7 +591,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                 ),
               ),
             ],
-            const SizedBox(height: 18),
+            const SizedBox(height: 22),
             FilledButton.icon(
               onPressed: _submit,
               icon: const Icon(Icons.check_rounded),
@@ -598,55 +635,74 @@ class _PriorityOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: selected
-                ? priority.color.withValues(alpha: 0.14)
-                : theme.colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: selected
-                  ? priority.color
-                  : theme.colorScheme.outlineVariant.withValues(alpha: .75),
-              width: selected ? 1.8 : 1,
-            ),
+    return PlannerPressable(
+      onTap: onTap,
+      borderRadius: 22,
+      child: AnimatedContainer(
+        duration: PlannerMotion.standard,
+        curve: PlannerMotion.curve,
+        padding: const EdgeInsets.fromLTRB(13, 14, 11, 14),
+        decoration: BoxDecoration(
+          color: selected
+              ? priority.color.withValues(alpha: 0.12)
+              : context.planner.surfaceRaised,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(24),
+            topRight: Radius.circular(15),
+            bottomLeft: Radius.circular(15),
+            bottomRight: Radius.circular(24),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: priority.color.withValues(alpha: .15),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(priority.icon, color: priority.color, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  priority.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: selected
-                        ? priority.color
-                        : theme.colorScheme.onSurface,
+          border: Border.all(
+            color: selected ? priority.color : context.planner.line,
+            width: selected ? 2 : 1,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: priority.color.withValues(alpha: .12),
+                    blurRadius: 18,
+                    offset: const Offset(0, 7),
                   ),
+                ]
+              : null,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: priority.color.withValues(alpha: .15),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(17),
+                  topRight: Radius.circular(11),
+                  bottomLeft: Radius.circular(11),
+                  bottomRight: Radius.circular(17),
                 ),
               ),
-            ],
-          ),
+              alignment: Alignment.center,
+              child: PlannerPriorityGlyph(
+                priority: priority,
+                color: priority.color,
+                size: 21,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                priority.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: selected
+                      ? priority.color
+                      : theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

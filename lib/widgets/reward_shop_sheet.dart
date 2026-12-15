@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design/planner_design.dart';
 import '../models/planner_extras.dart';
 
 class ModernRewardShopResult {
@@ -36,20 +37,20 @@ Future<ModernRewardShopResult?> showModernRewardShop(
             balance >= selected.cost;
         return DraggableScrollableSheet(
           expand: false,
-          initialChildSize: .92,
+          initialChildSize: .94,
           minChildSize: .52,
           maxChildSize: .98,
           shouldCloseOnMinExtent: true,
           builder: (context, controller) => Material(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+            color: context.planner.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 Expanded(
                   child: ListView(
                     controller: controller,
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 110),
                     children: [
                       _ShopHeader(
                         balance: balance,
@@ -70,17 +71,16 @@ Future<ModernRewardShopResult?> showModernRewardShop(
                       const SizedBox(height: 14),
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns = constraints.maxWidth >= 620 ? 3 : 2;
                           return GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: extras.rewards.length,
                             gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: columns,
-                                  crossAxisSpacing: 10,
-                                  mainAxisSpacing: 10,
-                                  childAspectRatio: columns == 3 ? 1.2 : .95,
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
+                                  maxCrossAxisExtent: 220,
+                                  crossAxisSpacing: 11,
+                                  mainAxisSpacing: 11,
+                                  mainAxisExtent: 178,
                                 ),
                             itemBuilder: (context, index) {
                               final reward = extras.rewards[index];
@@ -130,10 +130,9 @@ Future<ModernRewardShopResult?> showModernRewardShop(
                         Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerLow,
-                            borderRadius: BorderRadius.circular(20),
+                            color: context.planner.surfaceRaised,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: context.planner.line),
                           ),
                           child: const Text(
                             'Выберите награду выше — она появится здесь и будет ждать подходящего момента.',
@@ -188,11 +187,9 @@ Future<ModernRewardShopResult?> showModernRewardShop(
                 Container(
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
+                    color: context.planner.surface,
                     border: Border(
-                      top: BorderSide(
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                      ),
+                      top: BorderSide(color: context.planner.line),
                     ),
                   ),
                   child: Row(
@@ -426,103 +423,111 @@ class _RewardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final accent = available ? colors.primary : colors.outline;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 190),
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(
-            color: selected
-                ? colors.primaryContainer.withValues(alpha: .62)
-                : colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: selected ? colors.primary : colors.outlineVariant,
-              width: selected ? 2 : 1,
-            ),
+    final palette = context.planner;
+    final accent = available ? palette.sage : palette.inkMuted;
+    return PlannerPressable(
+      onTap: onTap,
+      borderRadius: 26,
+      child: AnimatedContainer(
+        duration: PlannerMotion.standard,
+        curve: PlannerMotion.curve,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: selected ? palette.sageSoft : palette.surfaceRaised,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(28),
+            topRight: Radius.circular(18),
+            bottomLeft: Radius.circular(18),
+            bottomRight: Radius.circular(28),
           ),
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: .14),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Icon(_rewardIcon(reward.id), color: accent),
+          border: Border.all(
+            color: selected ? palette.sage : palette.line,
+            width: selected ? 2 : 1,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: palette.shadow,
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
-                  const Spacer(),
-                  Text(
-                    reward.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      height: 1.1,
-                      fontWeight: FontWeight.w900,
+                ]
+              : null,
+        ),
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: .14),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(18),
+                      topRight: Radius.circular(11),
+                      bottomLeft: Radius.circular(11),
+                      bottomRight: Radius.circular(18),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(
-                        available ? Icons.stars_rounded : Icons.refresh_rounded,
-                        size: 17,
-                        color: available
-                            ? const Color(0xFFE6A52D)
-                            : colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          available
-                              ? '${reward.cost} баллов'
-                              : 'До понедельника',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: available && !affordable
-                                ? colors.error
-                                : colors.onSurfaceVariant,
-                          ),
+                  child: Icon(_rewardIcon(reward.id), color: accent),
+                ),
+                const Spacer(),
+                Text(
+                  reward.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.1,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      available ? Icons.stars_rounded : Icons.refresh_rounded,
+                      size: 17,
+                      color: available ? palette.amber : palette.inkMuted,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        available ? '${reward.cost} баллов' : 'До понедельника',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: available && !affordable
+                              ? palette.coral
+                              : palette.inkMuted,
                         ),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            if (onDelete != null)
+              Positioned(
+                right: -10,
+                top: -10,
+                child: IconButton(
+                  tooltip: 'Удалить',
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                ),
               ),
-              if (onDelete != null)
-                Positioned(
-                  right: -10,
-                  top: -10,
-                  child: IconButton(
-                    tooltip: 'Удалить',
-                    onPressed: onDelete,
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                  ),
-                ),
-              if (selected)
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: Icon(
-                    Icons.check_circle_rounded,
-                    color: colors.primary,
-                  ),
-                ),
-            ],
-          ),
+            if (selected)
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Icon(Icons.check_circle_rounded, color: palette.sage),
+              ),
+          ],
         ),
       ),
     );

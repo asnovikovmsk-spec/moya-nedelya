@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../design/planner_design.dart';
+import '../design/planner_glyphs.dart';
 import '../models/planner_task.dart';
 import '../widgets/task_visuals.dart';
 
@@ -177,164 +179,249 @@ class _FocusModeScreenState extends State<FocusModeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final palette = context.planner;
     final progress = _totalSeconds == 0
         ? 0.0
         : 1 - (_remainingSeconds / _totalSeconds);
     final minutes = _remainingSeconds ~/ 60;
     final seconds = _remainingSeconds % 60;
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? (_isBreak ? const Color(0xFF152A1C) : const Color(0xFF171A17))
-          : (_isBreak ? const Color(0xFFE7F2E8) : const Color(0xFFF4EDDF)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Закрыть',
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surface.withValues(alpha: 0.75),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
+      body: PlannerAmbientBackground(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - 38,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
                       children: [
-                        Icon(
-                          _isBreak
-                              ? Icons.self_improvement_rounded
-                              : Icons.center_focus_strong_rounded,
-                          size: 17,
-                          color: colors.primary,
+                        PlannerIconButton(
+                          icon: Icons.close_rounded,
+                          onPressed: () => Navigator.pop(context),
+                          tooltip: 'Закрыть',
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _isBreak ? 'Перерыв' : 'Фокус',
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        const Spacer(),
+                        Container(
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          decoration: BoxDecoration(
+                            color: palette.surface,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: palette.line),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                _isBreak
+                                    ? Icons.self_improvement_rounded
+                                    : Icons.center_focus_strong_rounded,
+                                size: 17,
+                                color: palette.sage,
+                              ),
+                              const SizedBox(width: 7),
+                              Text(
+                                _isBreak ? 'Перерыв' : 'Глубокий фокус',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              Icon(
-                widget.task.priority.icon,
-                color: widget.task.priority.color,
-                size: 32,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                widget.task.title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.4,
-                ),
-              ),
-              if (!_isBreak) ...[
-                const SizedBox(height: 16),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 25, label: Text('25 мин')),
-                    ButtonSegment(value: 50, label: Text('50 мин')),
-                  ],
-                  selected: {_focusMinutes},
-                  showSelectedIcon: false,
-                  onSelectionChanged: _isRunning || _elapsedFocusSeconds > 0
-                      ? null
-                      : (values) => _selectDuration(values.first),
-                ),
-              ],
-              const SizedBox(height: 32),
-              SizedBox(
-                width: 238,
-                height: 238,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CircularProgressIndicator(
-                      value: progress,
-                      strokeWidth: 10,
-                      strokeCap: StrokeCap.round,
-                      backgroundColor: colors.primary.withValues(alpha: 0.12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 22),
+                      child: Column(
+                        children: [
+                          Image.asset(
+                            'assets/illustrations/focus_orb.png',
+                            width: 88,
+                            height: 88,
+                            fit: BoxFit.contain,
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              PlannerPriorityGlyph(
+                                priority: widget.task.priority,
+                                color: widget.task.priority.color,
+                                size: 19,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  widget.task.title,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (!_isBreak) ...[
+                            const SizedBox(height: 18),
+                            _FocusDurationSelector(
+                              value: _focusMinutes,
+                              enabled: !_isRunning && _elapsedFocusSeconds == 0,
+                              onChanged: _selectDuration,
+                            ),
+                          ],
+                          const SizedBox(height: 26),
+                          PlannerProgressRing(
+                            value: progress,
+                            size: constraints.maxHeight < 680 ? 210 : 242,
+                            strokeWidth: 8,
+                            color: _isBreak ? palette.amber : palette.sage,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  '${minutes.toString().padLeft(2, '0')}:'
+                                  '${seconds.toString().padLeft(2, '0')}',
+                                  style: TextStyle(
+                                    fontSize: constraints.maxHeight < 680
+                                        ? 43
+                                        : 50,
+                                    fontWeight: FontWeight.w500,
+                                    letterSpacing: -2.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _isRunning
+                                      ? 'оставайтесь в моменте'
+                                      : _remainingSeconds == _totalSeconds
+                                      ? 'пространство готово'
+                                      : 'мягкая пауза',
+                                  style: TextStyle(
+                                    color: palette.inkMuted,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          '${minutes.toString().padLeft(2, '0')}:'
-                          '${seconds.toString().padLeft(2, '0')}',
-                          style: const TextStyle(
-                            fontSize: 50,
-                            fontWeight: FontWeight.w300,
-                            letterSpacing: -2,
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: _toggleTimer,
+                            icon: Icon(
+                              _isRunning
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                            ),
+                            label: Text(
+                              _isRunning
+                                  ? 'Пауза'
+                                  : _remainingSeconds == _totalSeconds
+                                  ? 'Начать фокус'
+                                  : 'Продолжить',
+                            ),
                           ),
                         ),
-                        Text(
-                          _isRunning
-                              ? 'сохраняйте внимание'
-                              : _remainingSeconds == _totalSeconds
-                              ? 'готовы начать?'
-                              : 'таймер на паузе',
-                          style: TextStyle(
-                            color: colors.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
+                        if (!_isBreak && _elapsedFocusSeconds >= 60)
+                          TextButton(
+                            onPressed: _finishEarly,
+                            child: const Text('Завершить сессию'),
                           ),
-                        ),
+                        if (widget.task.subtasks.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            '${widget.task.subtasks.where((item) => item.isCompleted).length}'
+                            ' из ${widget.task.subtasks.length} этапов выполнено',
+                            style: TextStyle(
+                              color: palette.inkMuted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
-              FilledButton.icon(
-                onPressed: _toggleTimer,
-                icon: Icon(
-                  _isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                ),
-                label: Text(
-                  _isRunning
-                      ? 'Пауза'
-                      : _remainingSeconds == _totalSeconds
-                      ? 'Начать'
-                      : 'Продолжить',
-                ),
-                style: FilledButton.styleFrom(minimumSize: const Size(210, 54)),
-              ),
-              if (!_isBreak && _elapsedFocusSeconds >= 60)
-                TextButton(
-                  onPressed: _finishEarly,
-                  child: const Text('Завершить сессию'),
-                ),
-              const Spacer(),
-              if (widget.task.subtasks.isNotEmpty)
-                Text(
-                  '${widget.task.subtasks.where((item) => item.isCompleted).length}'
-                  ' из ${widget.task.subtasks.length} пунктов выполнено',
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _FocusDurationSelector extends StatelessWidget {
+  const _FocusDurationSelector({
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final int value;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 46,
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: context.planner.surfaceStrong.withValues(alpha: .72),
+      borderRadius: BorderRadius.circular(19),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final minutes in const [25, 50])
+          PlannerPressable(
+            onTap: enabled ? () => onChanged(minutes) : null,
+            borderRadius: 15,
+            child: AnimatedContainer(
+              duration: PlannerMotion.standard,
+              width: 88,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: value == minutes
+                    ? context.planner.surfaceRaised
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(15),
+                boxShadow: value == minutes
+                    ? [
+                        BoxShadow(
+                          color: context.planner.shadow,
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Text(
+                '$minutes мин',
+                style: TextStyle(
+                  color: enabled
+                      ? context.planner.ink
+                      : context.planner.inkMuted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }

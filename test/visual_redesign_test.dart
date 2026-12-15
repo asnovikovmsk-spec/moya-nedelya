@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:weekly_task_manager/main.dart';
+import 'package:weekly_task_manager/models/planner_extras.dart';
+import 'package:weekly_task_manager/models/planner_task.dart';
+import 'package:weekly_task_manager/models/player_progress.dart';
+import 'package:weekly_task_manager/services/progress_store.dart';
+import 'package:weekly_task_manager/services/reminder_service.dart';
+import 'package:weekly_task_manager/services/task_store.dart';
+import 'package:weekly_task_manager/widgets/task_editor_sheet.dart';
+
+void main() {
+  final now = DateTime.now();
+  final tasks = <PlannerTask>[
+    PlannerTask(
+      id: 'critical',
+      notificationId: 101,
+      title: 'Подготовить квартальный отчёт',
+      description: 'Сверить итоговые показатели',
+      priority: TaskPriority.critical,
+      createdAt: now,
+      scheduledDay: now,
+      reminderAt: DateTime(now.year, now.month, now.day, 17, 30),
+      tagId: 'work',
+      subtasks: const [
+        PlannerSubtask(id: 'a', title: 'Собрать данные', isCompleted: true),
+        PlannerSubtask(id: 'b', title: 'Проверить выводы'),
+      ],
+    ),
+    PlannerTask(
+      id: 'medium',
+      notificationId: 102,
+      title: 'Вечерняя тренировка',
+      priority: TaskPriority.medium,
+      createdAt: now,
+      scheduledDay: now.add(const Duration(days: 1)),
+      tagId: 'health',
+    ),
+    PlannerTask(
+      id: 'backlog',
+      notificationId: 103,
+      title: 'Выбрать книги на январь',
+      priority: TaskPriority.unimportant,
+      createdAt: now,
+      tagId: 'study',
+    ),
+  ];
+
+  Future<void> pumpPlanner(WidgetTester tester, {bool dark = false}) async {
+    await tester.binding.setSurfaceSize(const Size(393, 873));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      WeeklyPlannerApp(
+        initialTasks: tasks,
+        initialProgress: const PlayerProgress(
+          points: 186,
+          totalCompleted: 18,
+          currentStreak: 6,
+          longestStreak: 9,
+          focusMinutes: 155,
+        ),
+        store: MemoryTaskStore(tasks),
+        progressStore: MemoryProgressStore(),
+        reminders: const NoopReminderScheduler(),
+        initialExtras: PlannerExtras(darkMode: dark),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('premium light surfaces', (tester) async {
+    await pumpPlanner(tester);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_main_light.png'),
+    );
+
+    await tester.tap(find.byType(DrawerButton));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_drawer.png'),
+    );
+  });
+
+  testWidgets('premium dark surfaces', (tester) async {
+    await pumpPlanner(tester, dark: true);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_main_dark.png'),
+    );
+  });
+
+  testWidgets('editor and focus remain adaptive', (tester) async {
+    await pumpPlanner(tester);
+    await tester.tap(find.text('Подготовить квартальный отчёт'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_editor.png'),
+    );
+    Navigator.of(tester.element(find.byType(TaskEditorSheet))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.center_focus_strong_rounded).first);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_focus.png'),
+    );
+  });
+
+  testWidgets('achievements and store visual smoke', (tester) async {
+    await pumpPlanner(tester);
+    await tester.tap(find.byTooltip('Достижения и уровень').first);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_achievements.png'),
+    );
+    Navigator.of(tester.element(find.text('Достижения'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DrawerButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Магазин наград'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/premium_rewards.png'),
+    );
+  });
+
+  testWidgets('secondary flows fit small and large phones', (tester) async {
+    await pumpPlanner(tester);
+
+    await tester.tap(find.byTooltip('Перейти к дате').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Перейти к дате'), findsWidgets);
+    await tester.tap(find.text('Отмена'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DrawerButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Шаблоны'));
+    await tester.pumpAndSettle();
+    expect(find.text('Рабочая неделя'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Шаблоны'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DrawerButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Теги и направления'));
+    await tester.pumpAndSettle();
+    expect(find.text('Направления'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Направления'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Быстро добавить'));
+    await tester.pumpAndSettle();
+    expect(find.text('Быстрое добавление'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Быстрое добавление'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.center_focus_strong_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    await tester.pumpAndSettle();
+    expect(find.text('Начать фокус'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

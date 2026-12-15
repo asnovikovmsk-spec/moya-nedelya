@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../design/planner_design.dart';
+
 Future<void> showPlannerGuide(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -133,13 +135,13 @@ class _PlannerGuideSheet extends StatelessWidget {
     ];
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.9,
+      initialChildSize: 0.93,
       minChildSize: 0.62,
       maxChildSize: 0.97,
       expand: false,
       builder: (context, controller) => Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        color: context.planner.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
         clipBehavior: Clip.antiAlias,
         child: ListView(
           controller: controller,
@@ -150,7 +152,7 @@ class _PlannerGuideSheet extends StatelessWidget {
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outlineVariant,
+                  color: context.planner.line,
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
@@ -162,12 +164,17 @@ class _PlannerGuideSheet extends StatelessWidget {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6F8061).withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(17),
+                    color: context.planner.sageSoft,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(21),
+                      topRight: Radius.circular(13),
+                      bottomLeft: Radius.circular(13),
+                      bottomRight: Radius.circular(21),
+                    ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.menu_book_rounded,
-                    color: Color(0xFF6F8061),
+                    color: context.planner.sage,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -177,22 +184,19 @@ class _PlannerGuideSheet extends StatelessWidget {
                     children: [
                       Text(
                         'Как пользоваться планнером',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w900),
+                        style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       Text(
                         'Коротко обо всех возможностях и правилах',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                        style: TextStyle(color: context.planner.inkMuted),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
+                PlannerIconButton(
                   tooltip: 'Закрыть',
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: Icons.close_rounded,
                 ),
               ],
             ),

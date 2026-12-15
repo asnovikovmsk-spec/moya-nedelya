@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../design/planner_design.dart';
+import '../design/planner_glyphs.dart';
 import '../models/planner_task.dart';
 import '../models/player_progress.dart';
 import '../models/planner_extras.dart';
@@ -1143,40 +1145,84 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
     return Scaffold(
       drawerEdgeDragWidth: 42,
       drawer: Drawer(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        width: MediaQuery.sizeOf(context).width.clamp(280, 368).toDouble(),
+        backgroundColor: context.planner.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.horizontal(right: Radius.circular(34)),
+        ),
         child: SafeArea(
           child: Column(
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-                decoration: const BoxDecoration(
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF6F8061), Color(0xFF8F9D7E)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      context.planner.ink,
+                      Color.lerp(
+                        context.planner.ink,
+                        context.planner.sage,
+                        .42,
+                      )!,
+                    ],
+                  ),
+                  borderRadius: const BorderRadius.only(
+                    bottomRight: Radius.circular(38),
                   ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.auto_awesome_rounded,
-                      color: Colors.white,
-                      size: 31,
+                    Row(
+                      children: [
+                        const PlannerBrandMark(size: 48),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .1),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: .12),
+                            ),
+                          ),
+                          child: Text(
+                            'УР. ${levelStatusFor(_progress.points).level}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: .7,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 22),
                     const Text(
                       'Моя неделя',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 29,
+                        height: 1.05,
+                        letterSpacing: -1,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
+                    const SizedBox(height: 5),
                     Text(
-                      '${_progress.rewardBalance} в кошельке · уровень ${levelStatusFor(_progress.points).level}',
-                      style: const TextStyle(
-                        color: Color(0xFFEAF0E4),
-                        fontWeight: FontWeight.w600,
+                      'Пространство для спокойного фокуса',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: .68),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
@@ -1184,7 +1230,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 18),
                   children: [
                     _DrawerTile(
                       icon: Icons.bolt_rounded,
@@ -1220,20 +1266,35 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                         _openRewardShop();
                       },
                     ),
-                    const Divider(height: 22),
-                    SwitchListTile(
-                      secondary: Icon(
-                        _extras.darkMode
-                            ? Icons.dark_mode_rounded
-                            : Icons.light_mode_rounded,
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: PlannerSurface(
+                        padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+                        radius: 20,
+                        color: context.planner.surfaceRaised,
+                        child: Row(
+                          children: [
+                            Icon(
+                              _extras.darkMode
+                                  ? Icons.dark_mode_rounded
+                                  : Icons.light_mode_rounded,
+                              color: context.planner.sage,
+                            ),
+                            const SizedBox(width: 11),
+                            const Expanded(
+                              child: Text(
+                                'Тёмная тема',
+                                style: TextStyle(fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                            Switch(
+                              value: _extras.darkMode,
+                              onChanged: _toggleTheme,
+                            ),
+                          ],
+                        ),
                       ),
-                      title: const Text(
-                        'Тёмная тема',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      subtitle: const Text('Переключается мгновенно'),
-                      value: _extras.darkMode,
-                      onChanged: _toggleTheme,
                     ),
                     const Divider(height: 22),
                     Padding(
@@ -1283,18 +1344,18 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
         ),
       ),
       appBar: AppBar(
-        toolbarHeight: 68,
-        titleSpacing: 16,
+        toolbarHeight: 82,
+        titleSpacing: 6,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Мой план',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 29,
                 height: 1.05,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -1,
               ),
             ),
             const SizedBox(height: 3),
@@ -1303,9 +1364,9 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
+                fontSize: 11.5,
+                color: context.planner.inkMuted,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],
@@ -1317,39 +1378,31 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
             icon: Icons.emoji_events_rounded,
             badgeCount: _progress.unreadAchievements,
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: 8),
           _HeaderActionButton(
             tooltip: 'Перейти к дате',
             onPressed: _jumpToDate,
             icon: Icons.calendar_month_rounded,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(36),
+          preferredSize: const Size.fromHeight(44),
           child: _PlayerLevelBar(progress: _progress, onTap: _openAchievements),
         ),
       ),
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: Theme.of(context).brightness == Brightness.dark
-                ? const [Color(0xFF171B17), Color(0xFF101310)]
-                : const [Color(0xFFF9F5ED), Color(0xFFF1E8D9)],
-          ),
-        ),
+      body: PlannerAmbientBackground(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final backlogTasks = _backlog;
+            final backlogOpen = _backlogExpanded && backlogTasks.isNotEmpty;
             final expandedHeight = (98 + backlogTasks.length * 70)
                 .clamp(126, 310)
                 .toDouble();
-            final backlogHeight = _backlogExpanded ? expandedHeight : 76.0;
+            final backlogHeight = backlogOpen ? expandedHeight : 96.0;
             final backlog = _BacklogPanel(
               tasks: backlogTasks,
-              expanded: _backlogExpanded,
+              expanded: backlogOpen,
               onToggle: () =>
                   setState(() => _backlogExpanded = !_backlogExpanded),
               onAdd: () => _addTask(),
@@ -1369,34 +1422,22 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(right: 6),
-                          child: ChoiceChip(
-                            label: const Text('Все'),
+                          child: PlannerChoicePill(
+                            label: 'Все',
+                            icon: Icons.grid_view_rounded,
                             selected: _tagFilterId == null,
-                            showCheckmark: false,
-                            onSelected: (_) =>
-                                setState(() => _tagFilterId = null),
+                            onTap: () => setState(() => _tagFilterId = null),
                           ),
                         ),
                         for (final tag in _extras.tags)
                           Padding(
                             padding: const EdgeInsets.only(right: 6),
-                            child: ChoiceChip(
-                              avatar: CircleAvatar(
-                                radius: 10,
-                                backgroundColor: Color(tag.colorValue)
-                                    .withValues(alpha: .16),
-                                child: Icon(
-                                  tag.icon,
-                                  size: 13,
-                                  color: Color(tag.colorValue),
-                                ),
-                              ),
-                              label: Text(tag.name),
+                            child: PlannerChoicePill(
+                              label: tag.name,
+                              icon: tag.icon,
+                              color: Color(tag.colorValue),
                               selected: _tagFilterId == tag.id,
-                              showCheckmark: false,
-                              selectedColor: Color(tag.colorValue)
-                                  .withValues(alpha: .14),
-                              onSelected: (_) =>
+                              onTap: () =>
                                   setState(() => _tagFilterId = tag.id),
                             ),
                           ),
@@ -1473,11 +1514,42 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _quickAdd,
-        tooltip: 'Быстро добавить',
-        icon: const Icon(Icons.bolt_rounded),
-        label: const Text('Быстро'),
+      floatingActionButton: Tooltip(
+        message: 'Быстро добавить',
+        child: PlannerPressable(
+          onTap: _quickAdd,
+          borderRadius: 22,
+          semanticLabel: 'Быстро добавить задачу',
+          child: Container(
+            height: 58,
+            padding: const EdgeInsets.symmetric(horizontal: 19),
+            decoration: BoxDecoration(
+              color: context.planner.ink,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                BoxShadow(
+                  color: context.planner.shadow,
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.bolt_rounded, color: context.planner.surface),
+                const SizedBox(width: 9),
+                Text(
+                  'Быстро',
+                  style: TextStyle(
+                    color: context.planner.surface,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1508,21 +1580,60 @@ class _DrawerTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    leading: Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer
-            .withValues(alpha: .58),
-        borderRadius: BorderRadius.circular(12),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: PlannerPressable(
+      onTap: onTap,
+      borderRadius: 19,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: context.planner.sageSoft,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(17),
+                  topRight: Radius.circular(12),
+                  bottomLeft: Radius.circular(12),
+                  bottomRight: Radius.circular(17),
+                ),
+              ),
+              child: Icon(icon, size: 20, color: context.planner.sage),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_outward_rounded,
+              size: 17,
+              color: context.planner.inkMuted,
+            ),
+          ],
+        ),
       ),
-      child: Icon(icon, size: 21, color: Theme.of(context).colorScheme.primary),
     ),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-    subtitle: subtitle == null ? null : Text(subtitle!),
-    trailing: const Icon(Icons.chevron_right_rounded),
-    onTap: onTap,
   );
 }
 
@@ -1540,30 +1651,12 @@ class _HeaderActionButton extends StatelessWidget {
   final int badgeCount;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return SizedBox(
-      width: 39,
-      height: 39,
-      child: IconButton(
-        tooltip: tooltip,
-        onPressed: onPressed,
-        style: IconButton.styleFrom(
-          backgroundColor: colors.surfaceContainerLow,
-          foregroundColor: colors.onSurface,
-          padding: EdgeInsets.zero,
-          side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.75),
-          ),
-        ),
-        icon: Badge(
-          isLabelVisible: badgeCount > 0,
-          label: Text(badgeCount > 9 ? '9+' : '$badgeCount'),
-          child: Icon(icon, size: 20),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PlannerIconButton(
+    tooltip: tooltip,
+    onPressed: onPressed,
+    icon: icon,
+    badge: badgeCount,
+  );
 }
 
 typedef TaskWidgetBuilder = Widget Function(
@@ -1591,6 +1684,7 @@ class _BacklogPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final palette = context.planner;
     return DragTarget<String>(
       onAcceptWithDetails: (details) => onAccept(details.data),
       builder: (context, candidates, _) {
@@ -1598,24 +1692,27 @@ class _BacklogPanel extends StatelessWidget {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          margin: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          margin: const EdgeInsets.fromLTRB(14, 12, 14, 5),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
-            color: active
-                ? colors.primaryContainer.withValues(alpha: 0.78)
-                : colors.surface,
-            borderRadius: BorderRadius.circular(20),
+            color: active ? palette.sageSoft : palette.surface,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(20),
+              bottomLeft: Radius.circular(20),
+              bottomRight: Radius.circular(30),
+            ),
             border: Border.all(
               color: active
-                  ? colors.primary
-                  : colors.outlineVariant.withValues(alpha: 0.72),
+                  ? palette.sage
+                  : palette.line.withValues(alpha: 0.8),
               width: active ? 1.8 : 1,
             ),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: Color(0x101D2A18),
-                blurRadius: 20,
-                offset: Offset(0, 7),
+                color: palette.shadow,
+                blurRadius: 26,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
@@ -1629,16 +1726,21 @@ class _BacklogPanel extends StatelessWidget {
                   child: Row(
                     children: [
                       Container(
-                        width: 38,
-                        height: 38,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
-                          color: colors.primaryContainer.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(13),
+                          color: palette.ink,
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(18),
+                            topRight: Radius.circular(12),
+                            bottomLeft: Radius.circular(12),
+                            bottomRight: Radius.circular(18),
+                          ),
                         ),
                         child: Icon(
                           Icons.inbox_rounded,
-                          size: 21,
-                          color: colors.primary,
+                          size: 20,
+                          color: palette.surface,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -1667,13 +1769,13 @@ class _BacklogPanel extends StatelessWidget {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: colors.primaryContainer,
+                                    color: palette.sageSoft,
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
                                     '${tasks.length}',
                                     style: TextStyle(
-                                      color: colors.primary,
+                                      color: palette.sage,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w900,
                                     ),
@@ -1704,7 +1806,7 @@ class _BacklogPanel extends StatelessWidget {
                         onPressed: onAdd,
                         icon: Icon(
                           Icons.add_circle_rounded,
-                          color: colors.primary,
+                          color: palette.sage,
                         ),
                       ),
                       AnimatedRotation(
@@ -1755,12 +1857,29 @@ class _EmptyBacklog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Text(
-        active ? 'Переместить сюда' : 'Здесь будут задачи без даты',
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Image.asset(
+            'assets/illustrations/planner_orbit.png',
+            width: 58,
+            height: 58,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              active
+                  ? 'Переместить сюда'
+                  : 'Свободное пространство\nдля новых идей',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.planner.inkMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1775,21 +1894,28 @@ class _PlayerLevelBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = levelStatusFor(progress.points);
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.primaryContainer.withValues(alpha: 0.42),
-      child: InkWell(
+    final palette = context.planner;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 5),
+      child: PlannerPressable(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 5, 16, 6),
+        borderRadius: 18,
+        child: Container(
+          height: 39,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: palette.line),
+          ),
           child: Row(
             children: [
-              Icon(Icons.shield_rounded, size: 17, color: colors.primary),
+              Icon(Icons.hexagon_rounded, size: 17, color: palette.sage),
               const SizedBox(width: 6),
               Text(
                 'Ур. ${status.level}',
                 style: TextStyle(
-                  color: colors.primary,
+                  color: palette.sage,
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
                 ),
@@ -1805,18 +1931,14 @@ class _PlayerLevelBar extends StatelessWidget {
                     builder: (context, value, _) => LinearProgressIndicator(
                       value: value,
                       minHeight: 6,
-                      backgroundColor: colors.surface.withValues(alpha: 0.75),
-                      valueColor: AlwaysStoppedAnimation(colors.primary),
+                      backgroundColor: palette.surfaceStrong,
+                      valueColor: AlwaysStoppedAnimation(palette.sage),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 9),
-              const Icon(
-                Icons.stars_rounded,
-                size: 16,
-                color: Color(0xFFE6A52D),
-              ),
+              Icon(Icons.stars_rounded, size: 16, color: palette.amber),
               const SizedBox(width: 4),
               Text(
                 '${progress.points}',
@@ -1928,42 +2050,93 @@ class _ViewSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-      child: SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<_PlannerView>(
-          segments: const [
-            ButtonSegment(
-              value: _PlannerView.week,
-              icon: Icon(Icons.view_week_outlined, size: 17),
-              label: Text('Неделя'),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
+      child: Container(
+        height: 50,
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: context.planner.surfaceStrong.withValues(alpha: .66),
+          borderRadius: BorderRadius.circular(21),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: _ViewOption(
+                selected: value == _PlannerView.week,
+                icon: Icons.view_week_outlined,
+                label: 'Неделя',
+                onTap: () => onChanged(_PlannerView.week),
+              ),
             ),
-            ButtonSegment(
-              value: _PlannerView.month,
-              icon: Icon(Icons.calendar_view_month_rounded, size: 17),
-              label: Text('Месяц'),
+            Expanded(
+              child: _ViewOption(
+                selected: value == _PlannerView.month,
+                icon: Icons.calendar_view_month_rounded,
+                label: 'Месяц',
+                onTap: () => onChanged(_PlannerView.month),
+              ),
             ),
           ],
-          selected: {value},
-          showSelectedIcon: false,
-          style: ButtonStyle(
-            visualDensity: VisualDensity.compact,
-            minimumSize: const WidgetStatePropertyAll(Size(0, 38)),
-            padding: const WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            ),
-            textStyle: const WidgetStatePropertyAll(
-              TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-            ),
-            shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-          ),
-          onSelectionChanged: (selection) => onChanged(selection.first),
         ),
       ),
     );
   }
+}
+
+class _ViewOption extends StatelessWidget {
+  const _ViewOption({
+    required this.selected,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => PlannerPressable(
+    onTap: onTap,
+    borderRadius: 16,
+    child: AnimatedContainer(
+      duration: PlannerMotion.standard,
+      curve: PlannerMotion.curve,
+      decoration: BoxDecoration(
+        color: selected ? context.planner.surfaceRaised : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: context.planner.shadow,
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            size: 17,
+            color: selected ? context.planner.sage : context.planner.inkMuted,
+          ),
+          const SizedBox(width: 7),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: selected ? context.planner.ink : context.planner.inkMuted,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _WeekNavigator extends StatelessWidget {
@@ -2141,41 +2314,40 @@ class _DayPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final palette = context.planner;
     final today = _sameDay(day, DateTime.now());
     final past = _dateOnly(day).isBefore(_dateOnly(DateTime.now()));
-    final criticalCount = tasks
-        .where((task) => task.priority == TaskPriority.critical)
-        .length;
-    final importantCount = tasks
-        .where((task) => task.priority == TaskPriority.important)
-        .length;
+    final completed = tasks.where((task) => task.isCompleted).length;
     return DragTarget<String>(
       onAcceptWithDetails: (details) => onAccept(details.data),
       builder: (context, candidates, _) {
         final active = candidates.isNotEmpty;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(10),
+          margin: const EdgeInsets.only(bottom: 11),
+          padding: const EdgeInsets.fromLTRB(13, 13, 13, 12),
           decoration: BoxDecoration(
-            color: active
-                ? colors.primaryContainer.withValues(alpha: 0.62)
-                : colors.surface,
-            borderRadius: BorderRadius.circular(18),
+            color: active ? palette.sageSoft : palette.surface,
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(28),
+              topRight: Radius.circular(today ? 15 : 22),
+              bottomLeft: Radius.circular(today ? 15 : 22),
+              bottomRight: const Radius.circular(28),
+            ),
             border: Border.all(
               color: active
-                  ? colors.primary
+                  ? palette.sage
                   : today
-                  ? colors.primary.withValues(alpha: 0.45)
-                  : colors.outlineVariant,
+                  ? palette.sage.withValues(alpha: 0.5)
+                  : palette.line,
               width: active ? 2 : 1,
             ),
             boxShadow: today
-                ? const [
+                ? [
                     BoxShadow(
-                      color: Color(0x121F3418),
-                      blurRadius: 16,
-                      offset: Offset(0, 5),
+                      color: palette.shadow,
+                      blurRadius: 24,
+                      offset: const Offset(0, 9),
                     ),
                   ]
                 : null,
@@ -2185,13 +2357,16 @@ class _DayPanel extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: today
-                          ? colors.primary
-                          : colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(13),
+                      color: today ? palette.ink : palette.surfaceStrong,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(19),
+                        topRight: Radius.circular(12),
+                        bottomLeft: Radius.circular(12),
+                        bottomRight: Radius.circular(19),
+                      ),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -2199,9 +2374,9 @@ class _DayPanel extends StatelessWidget {
                         Text(
                           '${day.day}',
                           style: TextStyle(
-                            color: today ? colors.onPrimary : colors.onSurface,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
+                            color: today ? palette.surface : palette.ink,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
                             height: 1,
                           ),
                         ),
@@ -2209,8 +2384,8 @@ class _DayPanel extends StatelessWidget {
                           _shortMonth(day.month),
                           style: TextStyle(
                             color: today
-                                ? colors.onPrimary.withValues(alpha: 0.84)
-                                : colors.onSurfaceVariant,
+                                ? palette.surface.withValues(alpha: 0.7)
+                                : palette.inkMuted,
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
                           ),
@@ -2232,7 +2407,8 @@ class _DayPanel extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 15,
+                                  fontSize: 16,
+                                  letterSpacing: -.25,
                                 ),
                               ),
                             ),
@@ -2248,24 +2424,40 @@ class _DayPanel extends StatelessWidget {
                         Text(
                           active
                               ? 'Отпустите, чтобы назначить'
-                              : '${tasks.length}/5 · крит. $criticalCount/1 · '
-                                    'важн. $importantCount/1',
+                              : tasks.isEmpty
+                              ? 'День открыт для планов'
+                              : '$completed выполнено · ${tasks.length} в плане',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 10.5,
-                                color: colors.onSurfaceVariant,
+                                color: palette.inkMuted,
                               ),
                         ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'Добавить на этот день',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: tasks.length >= 5 ? null : onAdd,
-                    icon: const Icon(Icons.add_circle_outline_rounded),
+                  PlannerPressable(
+                    onTap: tasks.length >= 5 ? null : onAdd,
+                    semanticLabel: 'Добавить на этот день',
+                    borderRadius: 15,
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: palette.surfaceRaised,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: palette.line),
+                      ),
+                      child: Icon(
+                        Icons.add_rounded,
+                        size: 20,
+                        color: tasks.length >= 5
+                            ? palette.inkMuted
+                            : palette.sage,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -2275,10 +2467,10 @@ class _DayPanel extends StatelessWidget {
                   alignment: Alignment.center,
                   margin: const EdgeInsets.only(top: 6),
                   decoration: BoxDecoration(
-                    color: colors.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(12),
+                    color: palette.surfaceRaised.withValues(alpha: .58),
+                    borderRadius: BorderRadius.circular(15),
                     border: Border.all(
-                      color: colors.outlineVariant,
+                      color: palette.line,
                       style: BorderStyle.solid,
                     ),
                   ),
@@ -2286,10 +2478,8 @@ class _DayPanel extends StatelessWidget {
                     active
                         ? 'Добавить задачу сюда'
                         : 'Перетащите задачу на этот день',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
-                      color: colors.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontSize: 11, color: palette.inkMuted),
                   ),
                 )
               else
@@ -2437,64 +2627,98 @@ class _TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final palette = context.planner;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final completedColor = dark
-        ? const Color(0xFF183526)
-        : const Color(0xFFE2F6E8);
     final content = AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      padding: EdgeInsets.fromLTRB(compact ? 5 : 6, 6, 4, 6),
+      duration: PlannerMotion.standard,
+      curve: PlannerMotion.curve,
+      padding: EdgeInsets.fromLTRB(compact ? 8 : 9, 8, 6, 8),
       decoration: BoxDecoration(
         color: task.isCompleted
-            ? completedColor
-            : colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14),
+            ? palette.successSurface
+            : palette.surfaceRaised,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(13),
+          bottomLeft: Radius.circular(13),
+          bottomRight: Radius.circular(20),
+        ),
         border: Border.all(
           color: task.isCompleted
-              ? (dark ? const Color(0xFF4F8E63) : const Color(0xFF9CD8AD))
+              ? palette.sage.withValues(alpha: .42)
               : task.priority.color.withValues(alpha: 0.24),
         ),
         boxShadow: isPreview
-            ? const [
+            ? [
                 BoxShadow(
-                  color: Color(0x2B172037),
-                  blurRadius: 20,
-                  offset: Offset(0, 8),
+                  color: palette.shadow,
+                  blurRadius: 28,
+                  offset: const Offset(0, 12),
                 ),
               ]
             : null,
       ),
       child: Row(
         children: [
-          SizedBox(
-            width: 38,
-            height: 38,
-            child: Transform.scale(
-              scale: 0.86,
-              child: Checkbox(
-                value: task.isCompleted,
-                onChanged: onChanged,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5),
+          PlannerPressable(
+            onTap: null,
+            semanticLabel: task.isCompleted
+                ? 'Вернуть задачу в работу'
+                : 'Отметить выполненной',
+            borderRadius: 14,
+            child: AnimatedContainer(
+              duration: PlannerMotion.standard,
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: task.isCompleted ? palette.sage : Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: task.isCompleted ? palette.sage : palette.line,
+                  width: 1.6,
                 ),
-                side: BorderSide(color: task.priority.color, width: 1.7),
+              ),
+              child: Transform.scale(
+                scale: .92,
+                child: Checkbox(
+                  value: task.isCompleted,
+                  onChanged: onChanged,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  side: BorderSide(
+                    color: task.isCompleted ? palette.sage : palette.line,
+                    width: 1.6,
+                  ),
+                  fillColor: WidgetStatePropertyAll(
+                    task.isCompleted ? palette.sage : Colors.transparent,
+                  ),
+                  checkColor: palette.surface,
+                ),
               ),
             ),
           ),
+          const SizedBox(width: 8),
           Container(
-            width: 28,
-            height: 28,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               color: task.priority.color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(14),
+                topRight: Radius.circular(9),
+                bottomLeft: Radius.circular(9),
+                bottomRight: Radius.circular(14),
+              ),
             ),
-            child: Icon(
-              task.priority.icon,
-              size: 16,
+            alignment: Alignment.center,
+            child: PlannerPriorityGlyph(
+              priority: task.priority,
               color: task.priority.color,
+              size: 18,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -2505,8 +2729,8 @@ class _TaskCard extends StatelessWidget {
                   maxLines: compact ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13.5,
-                    height: 1.16,
+                    fontSize: 13.8,
+                    height: 1.2,
                     fontWeight: FontWeight.w800,
                     decoration: task.isCompleted
                         ? TextDecoration.lineThrough
@@ -2515,7 +2739,7 @@ class _TaskCard extends StatelessWidget {
                         ? (dark
                               ? const Color(0xFF9AD5AA)
                               : const Color(0xFF337446))
-                        : colors.onSurface,
+                        : palette.ink,
                   ),
                 ),
                 if (!compact && task.description.isNotEmpty)
@@ -2561,11 +2785,7 @@ class _TaskCard extends StatelessWidget {
                     ],
                     if (task.recurrence != null) ...[
                       const SizedBox(width: 7),
-                      Icon(
-                        Icons.repeat_rounded,
-                        size: 12,
-                        color: colors.primary,
-                      ),
+                      Icon(Icons.repeat_rounded, size: 12, color: palette.sage),
                     ],
                     if (task.subtasks.isNotEmpty) ...[
                       const SizedBox(width: 7),
@@ -2617,7 +2837,7 @@ class _TaskCard extends StatelessWidget {
                 icon: Icon(
                   Icons.center_focus_strong_rounded,
                   size: 19,
-                  color: colors.primary,
+                  color: palette.sage,
                 ),
               ),
             ),
@@ -2631,7 +2851,7 @@ class _TaskCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onEdit,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(20),
           child: content,
         ),
       ),

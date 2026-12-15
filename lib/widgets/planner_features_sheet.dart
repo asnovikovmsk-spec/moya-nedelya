@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design/planner_design.dart';
 import '../models/planner_extras.dart';
 import '../models/planner_task.dart';
 import '../services/quick_add_parser.dart';
@@ -160,102 +161,179 @@ Future<TemplateSelection?> showTemplatePicker(BuildContext context) async {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    backgroundColor: Colors.transparent,
     builder: (context) => StatefulBuilder(
-      builder: (context, setState) => Padding(
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Шаблоны',
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w900),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              'Начало: ${_date(start)}',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () async {
-                final value = await showDatePicker(
-                  context: context,
-                  initialDate: start,
-                  firstDate: DateTime.now().subtract(const Duration(days: 1)),
-                  lastDate: DateTime(DateTime.now().year + 5),
-                );
-                if (value != null) setState(() => start = value);
-              },
-              icon: const Icon(Icons.event_rounded),
-              label: const Text('Выбрать дату начала'),
-            ),
-            const SizedBox(height: 10),
-            ...plannerTemplates.map(
-              (template) => Card(
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(14),
-                  leading: CircleAvatar(child: Icon(template.icon)),
-                  title: Text(
-                    template.title,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
-                  ),
-                  subtitle: Text(
-                    '${template.subtitle}\n${template.tasks.length} задач',
-                  ),
-                  isThreeLine: true,
-                  trailing: const Icon(Icons.arrow_forward_rounded),
-                  onTap: () => Navigator.pop(
-                    context,
-                    TemplateSelection(template, start),
+      builder: (context, setState) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .82,
+        minChildSize: .5,
+        maxChildSize: .95,
+        builder: (context, controller) => Material(
+          color: context.planner.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+          clipBehavior: Clip.antiAlias,
+          child: ListView(
+            controller: controller,
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: context.planner.line,
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 18),
+              Text(
+                'Шаблоны',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Готовые ритуалы, которые легко сделать своими',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final value = await showDatePicker(
+                    context: context,
+                    initialDate: start,
+                    firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                    lastDate: DateTime(DateTime.now().year + 5),
+                  );
+                  if (value != null) setState(() => start = value);
+                },
+                icon: const Icon(Icons.event_rounded),
+                label: Text('Начать ${_date(start)}'),
+              ),
+              const SizedBox(height: 14),
+              for (final template in plannerTemplates)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 11),
+                  child: PlannerPressable(
+                    onTap: () => Navigator.pop(
+                      context,
+                      TemplateSelection(template, start),
+                    ),
+                    borderRadius: 26,
+                    child: PlannerSurface(
+                      radius: 26,
+                      padding: const EdgeInsets.all(16),
+                      color: context.planner.surfaceRaised,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: context.planner.sageSoft,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(21),
+                                topRight: Radius.circular(13),
+                                bottomLeft: Radius.circular(13),
+                                bottomRight: Radius.circular(21),
+                              ),
+                            ),
+                            child: Icon(
+                              template.icon,
+                              color: context.planner.sage,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  template.title,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${template.subtitle} · ${template.tasks.length} задач',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.arrow_outward_rounded, size: 19),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     ),
   );
 }
 
-Future<ParsedQuickTask?> showQuickAddSheet(BuildContext context) async {
-  final controller = TextEditingController();
-  ParsedQuickTask? parsed;
-  final result = await showModalBottomSheet<ParsedQuickTask>(
+Future<ParsedQuickTask?> showQuickAddSheet(BuildContext context) {
+  return showModalBottomSheet<ParsedQuickTask>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) {
-        parsed = controller.text.trim().isEmpty
-            ? null
-            : parseQuickTask(controller.text);
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            18,
-            16,
-            18,
-            20 + MediaQuery.viewInsetsOf(context).bottom,
-          ),
+    backgroundColor: Colors.transparent,
+    builder: (context) => const _QuickAddSheet(),
+  );
+}
+
+class _QuickAddSheet extends StatefulWidget {
+  const _QuickAddSheet();
+
+  @override
+  State<_QuickAddSheet> createState() => _QuickAddSheetState();
+}
+
+class _QuickAddSheetState extends State<_QuickAddSheet> {
+  final TextEditingController _controller = TextEditingController();
+
+  ParsedQuickTask? get _parsed =>
+      _controller.text.trim().isEmpty ? null : parseQuickTask(_controller.text);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final parsed = _parsed;
+    return Material(
+      color: context.planner.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+      clipBehavior: Clip.antiAlias,
+      child: AnimatedPadding(
+        duration: PlannerMotion.standard,
+        curve: PlannerMotion.curve,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 'Быстрое добавление',
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w900),
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 5),
               const Text('Например: «Позвонить клиенту завтра в 14:30 важно»'),
               const SizedBox(height: 14),
               TextField(
-                controller: controller,
+                controller: _controller,
                 autofocus: true,
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: (_) => setState(() {}),
@@ -272,28 +350,29 @@ Future<ParsedQuickTask?> showQuickAddSheet(BuildContext context) async {
                 Container(
                   padding: const EdgeInsets.all(13),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(15),
+                    color: context.planner.surfaceRaised,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: context.planner.line),
                   ),
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 7,
                     children: [
                       _PreviewChip(
-                        icon: parsed!.priority.icon,
-                        text: parsed!.priority.label,
-                        color: parsed!.priority.color,
+                        icon: parsed.priority.icon,
+                        text: parsed.priority.label,
+                        color: parsed.priority.color,
                       ),
-                      if (parsed!.scheduledDay != null)
+                      if (parsed.scheduledDay != null)
                         _PreviewChip(
                           icon: Icons.event_rounded,
-                          text: _date(parsed!.scheduledDay!),
+                          text: _date(parsed.scheduledDay!),
                         ),
-                      if (parsed!.reminderAt != null)
+                      if (parsed.reminderAt != null)
                         _PreviewChip(
                           icon: Icons.alarm_rounded,
                           text:
-                              '${parsed!.reminderAt!.hour.toString().padLeft(2, '0')}:${parsed!.reminderAt!.minute.toString().padLeft(2, '0')}',
+                              '${parsed.reminderAt!.hour.toString().padLeft(2, '0')}:${parsed.reminderAt!.minute.toString().padLeft(2, '0')}',
                         ),
                     ],
                   ),
@@ -309,12 +388,10 @@ Future<ParsedQuickTask?> showQuickAddSheet(BuildContext context) async {
               ),
             ],
           ),
-        );
-      },
-    ),
-  );
-  controller.dispose();
-  return result;
+        ),
+      ),
+    );
+  }
 }
 
 class RewardShopResult {
@@ -575,84 +652,103 @@ Future<List<TaskTag>?> showTagManager(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    backgroundColor: Colors.transparent,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => DraggableScrollableSheet(
         expand: false,
-        initialChildSize: .76,
+        initialChildSize: .86,
         maxChildSize: .94,
-        builder: (context, controller) => Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Теги и направления',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w900),
+        builder: (context, controller) => Material(
+          color: context.planner.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Направления',
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          ),
+                          Text(
+                            'Цвет и символ для каждой сферы жизни',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () async {
-                      final tag = await _showTagEditor(
-                        context,
-                        initialColor: colors[tags.length % colors.length],
-                      );
-                      if (tag != null) setState(() => tags.add(tag));
-                    },
-                    icon: const Icon(Icons.add_circle_outline_rounded),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                controller: controller,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                children: tags.map((tag) {
-                  final tagged = tasks
-                      .where((task) => task.tagId == tag.id)
-                      .toList();
-                  final completed = tagged
-                      .where((task) => task.isCompleted)
-                      .length;
-                  final percent = tagged.isEmpty
-                      ? 0
-                      : (completed * 100 / tagged.length).round();
-                  return _TagArtworkCard(
-                    tag: tag,
-                    taskCount: tagged.length,
-                    completionPercent: percent,
-                    onTap: () async {
-                      final updated = await _showTagEditor(
-                        context,
-                        current: tag,
-                        initialColor: tag.colorValue,
-                      );
-                      if (updated == null) return;
-                      setState(() {
-                        final index = tags.indexWhere(
-                          (value) => value.id == tag.id,
+                    PlannerIconButton(
+                      onPressed: () async {
+                        final tag = await _showTagEditor(
+                          context,
+                          initialColor: colors[tags.length % colors.length],
                         );
-                        if (index >= 0) tags[index] = updated;
-                      });
-                    },
-                    onDelete: () => setState(
-                      () => tags.removeWhere((value) => value.id == tag.id),
+                        if (tag != null) setState(() => tags.add(tag));
+                      },
+                      icon: Icons.add_rounded,
+                      tooltip: 'Новое направление',
+                      emphasized: true,
                     ),
-                  );
-                }).toList(),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: FilledButton(
-                onPressed: () => Navigator.pop(context, tags),
-                child: const Text('Сохранить'),
+              Expanded(
+                child: ListView(
+                  controller: controller,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: tags.map((tag) {
+                    final tagged = tasks
+                        .where((task) => task.tagId == tag.id)
+                        .toList();
+                    final completed = tagged
+                        .where((task) => task.isCompleted)
+                        .length;
+                    final percent = tagged.isEmpty
+                        ? 0
+                        : (completed * 100 / tagged.length).round();
+                    return _TagArtworkCard(
+                      tag: tag,
+                      taskCount: tagged.length,
+                      completionPercent: percent,
+                      onTap: () async {
+                        final updated = await _showTagEditor(
+                          context,
+                          current: tag,
+                          initialColor: tag.colorValue,
+                        );
+                        if (updated == null) return;
+                        setState(() {
+                          final index = tags.indexWhere(
+                            (value) => value.id == tag.id,
+                          );
+                          if (index >= 0) tags[index] = updated;
+                        });
+                      },
+                      onDelete: () => setState(
+                        () => tags.removeWhere((value) => value.id == tag.id),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(context, tags),
+                    child: const Text('Сохранить направления'),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -823,92 +919,99 @@ class _TagArtworkCard extends StatelessWidget {
     final color = Color(tag.colorValue);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(22),
-          child: Ink(
-            height: 104,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  color.withValues(alpha: .23),
-                  color.withValues(alpha: .08),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: color.withValues(alpha: .34)),
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: 44,
-                  top: -18,
-                  child: Icon(
-                    tag.icon,
-                    size: 100,
-                    color: color.withValues(alpha: .10),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: BorderRadius.circular(19),
-                          boxShadow: [
-                            BoxShadow(
-                              color: color.withValues(alpha: .26),
-                              blurRadius: 16,
-                              offset: const Offset(0, 7),
-                            ),
-                          ],
-                        ),
-                        child: Icon(tag.icon, color: Colors.white, size: 29),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tag.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '$taskCount задач · выполнено $completionPercent%',
-                              style: TextStyle(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Удалить тег',
-                        onPressed: onDelete,
-                        icon: const Icon(Icons.delete_outline_rounded),
-                      ),
-                    ],
-                  ),
-                ),
+      child: PlannerPressable(
+        onTap: onTap,
+        borderRadius: 26,
+        child: Container(
+          height: 104,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                color.withValues(alpha: .23),
+                color.withValues(alpha: .08),
               ],
             ),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(28),
+              topRight: Radius.circular(18),
+              bottomLeft: Radius.circular(18),
+              bottomRight: Radius.circular(28),
+            ),
+            border: Border.all(color: color.withValues(alpha: .34)),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: 44,
+                top: -18,
+                child: Icon(
+                  tag.icon,
+                  size: 100,
+                  color: color.withValues(alpha: .10),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(22),
+                          topRight: Radius.circular(13),
+                          bottomLeft: Radius.circular(13),
+                          bottomRight: Radius.circular(22),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: color.withValues(alpha: .26),
+                            blurRadius: 16,
+                            offset: const Offset(0, 7),
+                          ),
+                        ],
+                      ),
+                      child: Icon(tag.icon, color: Colors.white, size: 29),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tag.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '$taskCount задач · выполнено $completionPercent%',
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Удалить тег',
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

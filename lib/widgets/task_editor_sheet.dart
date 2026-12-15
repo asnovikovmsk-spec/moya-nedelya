@@ -296,6 +296,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bottomInset =
+        MediaQuery.viewInsetsOf(context).bottom +
+        MediaQuery.viewPaddingOf(context).bottom;
     return Material(
       color: context.planner.surface,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
@@ -303,12 +306,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
       child: SingleChildScrollView(
         key: const ValueKey<String>('task_editor_scroll'),
         controller: widget.scrollController,
-        padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
-          36 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 72 + bottomInset),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -598,6 +596,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
               label: Text(
                 widget.task == null ? 'Добавить задачу' : 'Сохранить',
               ),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(58),
+              ),
             ),
             if (widget.task != null) ...[
               const SizedBox(height: 8),
@@ -607,6 +608,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                 icon: const Icon(Icons.delete_outline_rounded),
                 label: const Text('Удалить задачу'),
                 style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
                   foregroundColor: theme.colorScheme.error,
                   side: BorderSide(
                     color: theme.colorScheme.error.withValues(alpha: 0.35),

@@ -7,6 +7,33 @@ import '../services/quick_add_parser.dart';
 import 'task_visuals.dart';
 import 'tag_visuals.dart';
 
+const _tagColorOptions = <int>[
+  0xFF4F78A8,
+  0xFFC17A4A,
+  0xFF4F9368,
+  0xFF8A65A8,
+  0xFFB05A67,
+  0xFF5C8D92,
+  0xFFD19A3E,
+  0xFF5B67B0,
+  0xFFD66C5C,
+  0xFF567A55,
+  0xFF3B8E9E,
+  0xFF9A5F88,
+  0xFF3D5A80,
+  0xFF808A4E,
+  0xFFC88B2E,
+  0xFFBE5652,
+  0xFF7C69B5,
+  0xFF4F9B8B,
+  0xFF647C8A,
+  0xFF8A6755,
+  0xFFC06179,
+  0xFF78944A,
+  0xFF3F78C5,
+  0xFF6D7167,
+];
+
 class TemplateTaskSpec {
   const TemplateTaskSpec({
     required this.title,
@@ -174,7 +201,12 @@ Future<TemplateSelection?> showTemplatePicker(BuildContext context) async {
           clipBehavior: Clip.antiAlias,
           child: ListView(
             controller: controller,
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            padding: EdgeInsets.fromLTRB(
+              18,
+              12,
+              18,
+              48 + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               Center(
                 child: Container(
@@ -317,7 +349,9 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
         duration: PlannerMotion.standard,
         curve: PlannerMotion.curve,
         padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
+          bottom:
+              MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.viewPaddingOf(context).bottom,
         ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
@@ -385,6 +419,9 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
                     : () => Navigator.pop(context, parsed),
                 icon: const Icon(Icons.add_task_rounded),
                 label: const Text('Добавить'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(58),
+                ),
               ),
             ],
           ),
@@ -619,7 +656,12 @@ Future<RewardShopResult?> showRewardShop(
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.fromLTRB(
+                  14,
+                  14,
+                  14,
+                  14 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
                 child: FilledButton(
                   onPressed: () =>
                       Navigator.pop(context, RewardShopResult(extras, spent)),
@@ -640,14 +682,6 @@ Future<List<TaskTag>?> showTagManager(
   List<PlannerTask> tasks,
 ) {
   var tags = List<TaskTag>.of(source);
-  const colors = <int>[
-    0xFF4F78A8,
-    0xFFC17A4A,
-    0xFF4F9368,
-    0xFF8A65A8,
-    0xFFB05A67,
-    0xFF5C8D92,
-  ];
   return showModalBottomSheet<List<TaskTag>>(
     context: context,
     isScrollControlled: true,
@@ -687,7 +721,9 @@ Future<List<TaskTag>?> showTagManager(
                       onPressed: () async {
                         final tag = await _showTagEditor(
                           context,
-                          initialColor: colors[tags.length % colors.length],
+                          initialColor:
+                              _tagColorOptions[tags.length %
+                                  _tagColorOptions.length],
                         );
                         if (tag != null) setState(() => tags.add(tag));
                       },
@@ -738,7 +774,12 @@ Future<List<TaskTag>?> showTagManager(
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  16 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
@@ -763,14 +804,6 @@ Future<TaskTag?> _showTagEditor(
   final controller = TextEditingController(text: current?.name ?? '');
   var color = current?.colorValue ?? initialColor;
   var iconKey = current?.iconKey ?? 'label';
-  const colors = <int>[
-    0xFF4F78A8,
-    0xFFC17A4A,
-    0xFF4F9368,
-    0xFF8A65A8,
-    0xFFB05A67,
-    0xFF5C8D92,
-  ];
   final result = await showDialog<TaskTag>(
     context: context,
     builder: (context) => StatefulBuilder(
@@ -845,9 +878,11 @@ Future<TaskTag?> _showTagEditor(
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 9,
-                  children: colors
+                  runSpacing: 9,
+                  children: _tagColorOptions
                       .map(
                         (value) => GestureDetector(
+                          key: ValueKey<String>('tag_color_$value'),
                           onTap: () => setState(() => color = value),
                           child: CircleAvatar(
                             radius: 19,

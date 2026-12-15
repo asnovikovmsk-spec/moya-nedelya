@@ -7,6 +7,8 @@ import 'package:weekly_task_manager/models/player_progress.dart';
 import 'package:weekly_task_manager/services/progress_store.dart';
 import 'package:weekly_task_manager/services/reminder_service.dart';
 import 'package:weekly_task_manager/services/task_store.dart';
+import 'package:weekly_task_manager/widgets/planner_features_sheet.dart';
+import 'package:weekly_task_manager/widgets/planner_guide_sheet.dart';
 import 'package:weekly_task_manager/widgets/task_editor_sheet.dart';
 
 void main() {
@@ -167,6 +169,67 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(320, 568));
     await tester.pumpAndSettle();
     expect(find.text('Начать фокус'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bottom actions and guide ending fit a small phone', (
+    tester,
+  ) async {
+    await pumpPlanner(tester);
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Добавить в общий список'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Добавить задачу'),
+      260,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey<String>('task_editor_scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(
+      tester.getBottomRight(find.text('Добавить задачу')).dy,
+      lessThan(568),
+    );
+    Navigator.of(tester.element(find.text('Новая задача'))).pop();
+    await tester.pumpAndSettle();
+
+    showPlannerGuide(tester.element(find.byType(Scaffold).first));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(MaterialApp)), const Size(320, 568));
+    const lastGuideLine =
+        'Нажмите галочку у задачи, чтобы завершить её: карточка станет нежно-зелёной.';
+    await tester.fling(
+      find.byKey(const ValueKey<String>('planner_guide_scroll')),
+      const Offset(0, -6000),
+      9000,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getBottomRight(find.text(lastGuideLine)).dy, lessThan(568));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('new direction offers an extended color palette', (tester) async {
+    await pumpPlanner(tester);
+    showTagManager(
+      tester.element(find.byType(Scaffold).first),
+      defaultTaskTags,
+      tasks,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Новое направление'));
+    await tester.pumpAndSettle();
+
+    final colorOptions = find.byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith('tag_color_'),
+    );
+    expect(colorOptions, findsNWidgets(24));
     expect(tester.takeException(), isNull);
   });
 }

@@ -1233,14 +1233,6 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                   padding: const EdgeInsets.fromLTRB(12, 14, 12, 18),
                   children: [
                     _DrawerTile(
-                      icon: Icons.bolt_rounded,
-                      title: 'Быстро добавить',
-                      onTap: () {
-                        Navigator.pop(context);
-                        _quickAdd();
-                      },
-                    ),
-                    _DrawerTile(
                       icon: Icons.dashboard_customize_rounded,
                       title: 'Шаблоны',
                       onTap: () {
@@ -2752,75 +2744,90 @@ class _TaskCard extends StatelessWidget {
                       color: colors.onSurfaceVariant,
                     ),
                   ),
-                Row(
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Flexible(
-                      child: Text(
-                        task.priority.label,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: task.priority.color,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    Text(
+                      task.priority.label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: task.priority.color,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (task.reminderAt != null) ...[
-                      const SizedBox(width: 7),
-                      Icon(
-                        Icons.notifications_none_rounded,
-                        size: 12,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        '${_two(task.reminderAt!.hour)}:'
-                        '${_two(task.reminderAt!.minute)}',
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    if (task.recurrence != null) ...[
-                      const SizedBox(width: 7),
-                      Icon(Icons.repeat_rounded, size: 12, color: palette.sage),
-                    ],
-                    if (task.subtasks.isNotEmpty) ...[
-                      const SizedBox(width: 7),
-                      Icon(
-                        Icons.checklist_rounded,
-                        size: 12,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        '${task.subtasks.where((item) => item.isCompleted).length}'
-                        '/${task.subtasks.length}',
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                    if (tag != null) ...[
-                      const SizedBox(width: 7),
-                      Icon(tag!.icon, size: 12, color: Color(tag!.colorValue)),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          tag!.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Color(tag!.colorValue),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
+                    if (task.reminderAt != null)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.notifications_none_rounded,
+                            size: 12,
+                            color: colors.onSurfaceVariant,
                           ),
+                          const SizedBox(width: 2),
+                          Text(
+                            '${_two(task.reminderAt!.hour)}:'
+                            '${_two(task.reminderAt!.minute)}',
+                            style: TextStyle(
+                              color: colors.onSurfaceVariant,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (task.recurrence != null)
+                      Icon(Icons.repeat_rounded, size: 12, color: palette.sage),
+                    if (task.subtasks.isNotEmpty)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.checklist_rounded,
+                            size: 12,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            '${task.subtasks.where((item) => item.isCompleted).length}'
+                            '/${task.subtasks.length}',
+                            style: TextStyle(
+                              color: colors.onSurfaceVariant,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (tag != null)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 86),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              tag!.icon,
+                              size: 12,
+                              color: Color(tag!.colorValue),
+                            ),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(
+                                tag!.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Color(tag!.colorValue),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
                   ],
                 ),
               ],

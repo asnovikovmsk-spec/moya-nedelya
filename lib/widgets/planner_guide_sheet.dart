@@ -134,6 +134,7 @@ class _PlannerGuideSheet extends StatelessWidget {
       ),
     ];
 
+    final bottomSafe = MediaQuery.viewPaddingOf(context).bottom;
     return DraggableScrollableSheet(
       initialChildSize: 0.93,
       minChildSize: 0.62,
@@ -144,8 +145,9 @@ class _PlannerGuideSheet extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
         clipBehavior: Clip.antiAlias,
         child: ListView(
+          key: const ValueKey<String>('planner_guide_scroll'),
           controller: controller,
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
+          padding: EdgeInsets.fromLTRB(18, 12, 18, 72 + bottomSafe),
           children: [
             Center(
               child: Container(

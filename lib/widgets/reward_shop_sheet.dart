@@ -185,7 +185,12 @@ Future<ModernRewardShopResult?> showModernRewardShop(
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                  padding: EdgeInsets.fromLTRB(
+                    14,
+                    10,
+                    14,
+                    14 + MediaQuery.viewPaddingOf(context).bottom,
+                  ),
                   decoration: BoxDecoration(
                     color: context.planner.surface,
                     border: Border(

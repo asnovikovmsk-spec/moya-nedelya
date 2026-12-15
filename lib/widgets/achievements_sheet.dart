@@ -326,7 +326,12 @@ class _AchievementsSheet extends StatelessWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                0,
+                16,
+                48 + MediaQuery.viewPaddingOf(context).bottom,
+              ),
               sliver: SliverGrid.builder(
                 gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 220,

@@ -309,6 +309,7 @@ void main() {
     expect(find.byTooltip('Инструкция'), findsNothing);
     await tester.tap(find.byType(DrawerButton));
     await tester.pumpAndSettle();
+    expect(find.text('Быстро добавить'), findsNothing);
     await tester.drag(find.byType(Drawer), const Offset(0, -450));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Инструкция'));

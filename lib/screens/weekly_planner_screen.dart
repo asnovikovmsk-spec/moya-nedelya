@@ -1506,42 +1506,78 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
           },
         ),
       ),
-      floatingActionButton: Tooltip(
-        message: 'Быстро добавить',
-        child: PlannerPressable(
-          onTap: _quickAdd,
-          borderRadius: 22,
-          semanticLabel: 'Быстро добавить задачу',
-          child: Container(
-            height: 58,
-            padding: const EdgeInsets.symmetric(horizontal: 19),
-            decoration: BoxDecoration(
-              color: context.planner.ink,
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color: context.planner.shadow,
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
+      floatingActionButton: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Tooltip(
+            message: 'Новая задача в общий список',
+            child: PlannerPressable(
+              key: const ValueKey<String>('add_to_backlog_fab'),
+              onTap: () => _addTask(),
+              borderRadius: 22,
+              semanticLabel: 'Добавить задачу в общий список',
+              child: Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: context.planner.surface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: context.planner.line),
+                  boxShadow: [
+                    BoxShadow(
+                      color: context.planner.shadow,
+                      blurRadius: 22,
+                      offset: const Offset(0, 9),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.bolt_rounded, color: context.planner.surface),
-                const SizedBox(width: 9),
-                Text(
-                  'Быстро',
-                  style: TextStyle(
-                    color: context.planner.surface,
-                    fontWeight: FontWeight.w800,
-                  ),
+                child: Icon(
+                  Icons.add_rounded,
+                  size: 29,
+                  color: context.planner.sage,
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          const SizedBox(width: 10),
+          Tooltip(
+            message: 'Быстро добавить',
+            child: PlannerPressable(
+              onTap: _quickAdd,
+              borderRadius: 22,
+              semanticLabel: 'Быстро добавить задачу',
+              child: Container(
+                height: 58,
+                padding: const EdgeInsets.symmetric(horizontal: 19),
+                decoration: BoxDecoration(
+                  color: context.planner.ink,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: context.planner.shadow,
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.bolt_rounded, color: context.planner.surface),
+                    const SizedBox(width: 9),
+                    Text(
+                      'Быстро',
+                      style: TextStyle(
+                        color: context.planner.surface,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

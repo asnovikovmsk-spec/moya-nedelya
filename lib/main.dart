@@ -7,6 +7,7 @@ import 'models/planner_task.dart';
 import 'models/player_progress.dart';
 import 'models/planner_extras.dart';
 import 'screens/weekly_planner_screen.dart';
+import 'screens/planner_splash_screen.dart';
 import 'services/reminder_service.dart';
 import 'services/progress_store.dart';
 import 'services/task_store.dart';
@@ -91,6 +92,7 @@ class WeeklyPlannerApp extends StatefulWidget {
 
 class _WeeklyPlannerAppState extends State<WeeklyPlannerApp> {
   late bool _darkMode;
+  bool _showWelcome = true;
 
   @override
   void initState() {
@@ -136,17 +138,31 @@ class _WeeklyPlannerAppState extends State<WeeklyPlannerApp> {
       theme: _plannerTheme(Brightness.light),
       darkTheme: _plannerTheme(Brightness.dark),
       themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
-      home: WeeklyPlannerScreen(
-        initialTasks: widget.initialTasks,
-        initialProgress: widget.initialProgress,
-        store: widget.store,
-        progressStore: widget.progressStore,
-        reminders: widget.reminders,
-        initialExtras: widget.initialExtras,
-        extrasStore:
-            widget.extrasStore ?? MemoryExtrasStore(widget.initialExtras),
-        widgetSync: widget.widgetSync,
-        onThemeChanged: _changeTheme,
+      home: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 420),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: _showWelcome
+            ? PlannerSplashScreen(
+                key: const ValueKey<String>('planner_welcome'),
+                onFinished: () {
+                  if (mounted) setState(() => _showWelcome = false);
+                },
+              )
+            : WeeklyPlannerScreen(
+                key: const ValueKey<String>('weekly_planner'),
+                initialTasks: widget.initialTasks,
+                initialProgress: widget.initialProgress,
+                store: widget.store,
+                progressStore: widget.progressStore,
+                reminders: widget.reminders,
+                initialExtras: widget.initialExtras,
+                extrasStore:
+                    widget.extrasStore ??
+                    MemoryExtrasStore(widget.initialExtras),
+                widgetSync: widget.widgetSync,
+                onThemeChanged: _changeTheme,
+              ),
       ),
     );
   }

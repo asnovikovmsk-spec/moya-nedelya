@@ -279,6 +279,35 @@ void main() {
     );
   });
 
+  testWidgets('при запуске показывается фирменная заставка', (tester) async {
+    await tester.pumpWidget(
+      WeeklyPlannerApp(
+        initialTasks: const <PlannerTask>[],
+        initialProgress: const PlayerProgress(),
+        store: MemoryTaskStore(),
+        progressStore: MemoryProgressStore(),
+        reminders: const NoopReminderScheduler(),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey<String>('planner_welcome')),
+      findsOneWidget,
+    );
+    expect(find.text('Спокойный план. Видимый прогресс.'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/illustrations/welcome_planner.png')),
+      findsOneWidget,
+    );
+
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('weekly_planner')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('главный экран показывает неделю и общий список', (tester) async {
     await tester.pumpWidget(
       WeeklyPlannerApp(
@@ -295,6 +324,10 @@ void main() {
     expect(find.text('Общий список'), findsOneWidget);
     expect(find.text('СЕГОДНЯ'), findsOneWidget);
     expect(find.byTooltip('Быстро добавить'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('add_to_backlog_fab')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('Перейти к дате').first);
     await tester.pumpAndSettle();
@@ -345,6 +378,30 @@ void main() {
       );
       expect(find.textContaining('+10'), findsNothing);
       expect(find.textContaining('+8'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'плюс рядом с быстрым добавлением открывает задачу для общего списка',
+    (tester) async {
+      await tester.pumpWidget(
+        WeeklyPlannerApp(
+          initialTasks: const <PlannerTask>[],
+          initialProgress: const PlayerProgress(),
+          store: MemoryTaskStore(),
+          progressStore: MemoryProgressStore(),
+          reminders: const NoopReminderScheduler(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('add_to_backlog_fab')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Новая задача'), findsOneWidget);
+      expect(find.text('Добавить задачу'), findsOneWidget);
     },
   );
 

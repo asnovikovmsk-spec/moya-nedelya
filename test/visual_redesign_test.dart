@@ -89,6 +89,12 @@ void main() {
     });
     await tester.pumpAndSettle();
 
+    final screenCenter = tester.getCenter(find.byType(Scaffold));
+    final artCenter = tester.getCenter(
+      find.byKey(const ValueKey<String>('welcome_art_optical_center')),
+    );
+    expect(artCenter.dx - screenCenter.dx, closeTo(9.825, .5));
+
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/premium_splash.png'),

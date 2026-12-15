@@ -73,6 +73,10 @@ class _PlannerSplashScreenState extends State<PlannerSplashScreen>
                   210.0,
                   320.0,
                 );
+                final artOpticalOffset = (constraints.maxWidth * .025).clamp(
+                  7.0,
+                  12.0,
+                );
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(28, 22, 28, 26),
                   child: Column(
@@ -82,12 +86,18 @@ class _PlannerSplashScreenState extends State<PlannerSplashScreen>
                         opacity: _artOpacity,
                         child: ScaleTransition(
                           scale: _artScale,
-                          child: Image.asset(
-                            'assets/illustrations/welcome_planner_optimized.png',
-                            width: artSize,
-                            height: artSize,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
+                          child: Transform.translate(
+                            offset: Offset(artOpticalOffset, 0),
+                            child: Image.asset(
+                              key: const ValueKey<String>(
+                                'welcome_art_optical_center',
+                              ),
+                              'assets/illustrations/welcome_planner_optimized.png',
+                              width: artSize,
+                              height: artSize,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                            ),
                           ),
                         ),
                       ),

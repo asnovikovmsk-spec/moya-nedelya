@@ -1457,7 +1457,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                   ),
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(14, 2, 14, 88),
+                    padding: const EdgeInsets.fromLTRB(14, 2, 14, 154),
                     itemCount: visibleDays.length,
                     itemBuilder: (context, index) {
                       final day = visibleDays[index];
@@ -1506,7 +1506,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
           },
         ),
       ),
-      floatingActionButton: Row(
+      floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Tooltip(

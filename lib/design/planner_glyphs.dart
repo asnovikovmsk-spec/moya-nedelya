@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../models/planner_task.dart';
@@ -48,25 +46,10 @@ class _PriorityPainter extends CustomPainter {
         canvas.drawCircle(center, size.width * .26, stroke);
         canvas.drawCircle(center, size.width * .075, fill);
       case TaskPriority.medium:
-        final path = Path()
-          ..moveTo(size.width * .22, size.height * .68)
-          ..quadraticBezierTo(
-            size.width * .46,
-            size.height * .16,
-            size.width * .77,
-            size.height * .35,
-          )
-          ..quadraticBezierTo(
-            size.width * .83,
-            size.height * .65,
-            size.width * .54,
-            size.height * .78,
-          );
-        canvas.drawPath(path, stroke);
-        canvas.drawCircle(
-          Offset(size.width * .23, size.height * .69),
-          size.width * .07,
-          fill,
+        canvas.drawLine(
+          Offset(size.width * .24, size.height * .5),
+          Offset(size.width * .76, size.height * .5),
+          stroke,
         );
       case TaskPriority.important:
         final path = Path()
@@ -98,21 +81,16 @@ class _PriorityPainter extends CustomPainter {
           fill,
         );
       case TaskPriority.critical:
-        final rays = 8;
-        for (var index = 0; index < rays; index++) {
-          final angle = math.pi * 2 * index / rays - math.pi / 2;
-          final inner = Offset(
-            center.dx + math.cos(angle) * size.width * .30,
-            center.dy + math.sin(angle) * size.width * .30,
-          );
-          final outer = Offset(
-            center.dx + math.cos(angle) * size.width * .43,
-            center.dy + math.sin(angle) * size.width * .43,
-          );
-          canvas.drawLine(inner, outer, stroke);
-        }
-        canvas.drawCircle(center, size.width * .22, stroke);
-        canvas.drawCircle(center, size.width * .075, fill);
+        canvas.drawLine(
+          Offset(size.width * .5, size.height * .18),
+          Offset(size.width * .5, size.height * .61),
+          stroke..strokeWidth = size.width * .14,
+        );
+        canvas.drawCircle(
+          Offset(size.width * .5, size.height * .79),
+          size.width * .085,
+          fill,
+        );
     }
   }
 

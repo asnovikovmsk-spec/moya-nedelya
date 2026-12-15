@@ -25,7 +25,7 @@ class _PlannerSplashScreenState extends State<PlannerSplashScreen>
     _controller =
         AnimationController(
           vsync: this,
-          duration: const Duration(milliseconds: 1250),
+          duration: const Duration(milliseconds: 2200),
         )..addStatusListener((status) {
           if (status == AnimationStatus.completed) widget.onFinished();
         });
@@ -133,25 +133,6 @@ class _PlannerSplashScreenState extends State<PlannerSplashScreen>
                       ),
                     ),
                     const Spacer(),
-                    FadeTransition(
-                      opacity: _copyOpacity,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List<Widget>.generate(7, (index) {
-                          final active = index == DateTime.now().weekday - 1;
-                          return AnimatedContainer(
-                            duration: PlannerMotion.standard,
-                            width: active ? 22 : 6,
-                            height: 6,
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            decoration: BoxDecoration(
-                              color: active ? palette.amber : palette.line,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
                   ],
                 ),
               );

@@ -301,6 +301,12 @@ void main() {
       findsOneWidget,
     );
 
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(
+      find.byKey(const ValueKey<String>('planner_welcome')),
+      findsOneWidget,
+    );
+
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey<String>('weekly_planner')),
@@ -327,6 +333,12 @@ void main() {
     expect(
       find.byKey(const ValueKey<String>('add_to_backlog_fab')),
       findsOneWidget,
+    );
+    expect(
+      tester
+          .getTopLeft(find.byKey(const ValueKey<String>('add_to_backlog_fab')))
+          .dy,
+      lessThan(tester.getTopLeft(find.byTooltip('Быстро добавить')).dy),
     );
 
     await tester.tap(find.byTooltip('Перейти к дате').first);

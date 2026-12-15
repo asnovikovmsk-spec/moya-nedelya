@@ -14,6 +14,6 @@ extension TaskPriorityVisuals on TaskPriority {
     TaskPriority.unimportant => Icons.low_priority_rounded,
     TaskPriority.medium => Icons.remove_rounded,
     TaskPriority.important => Icons.priority_high_rounded,
-    TaskPriority.critical => Icons.warning_amber_rounded,
+    TaskPriority.critical => Icons.priority_high_rounded,
   };
 }

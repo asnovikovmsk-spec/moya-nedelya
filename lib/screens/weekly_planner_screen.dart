@@ -10,6 +10,7 @@ import '../models/player_progress.dart';
 import '../models/planner_extras.dart';
 import 'focus_mode_screen.dart';
 import '../services/progress_store.dart';
+import '../services/pwa_install_service.dart';
 import '../services/reminder_service.dart';
 import '../services/task_store.dart';
 import '../services/extras_store.dart';
@@ -82,6 +83,9 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
       if (await widget.widgetSync.consumeQuickAddLaunch() && mounted) {
         await _quickAdd();
       }
+      if (mounted && shouldShowPwaInstallHint()) {
+        await _showPwaInstallHint();
+      }
     });
   }
 
@@ -112,6 +116,57 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
       });
       _scheduleDayRefresh();
     });
+  }
+
+  Future<void> _showPwaInstallHint() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 66,
+              height: 66,
+              decoration: BoxDecoration(
+                color: context.planner.sageSoft,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Icon(
+                Icons.install_mobile_rounded,
+                color: context.planner.sage,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 15),
+            Text(
+              'Установите «Мою неделю»',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'В Safari нажмите «Поделиться», затем «На экран Домой». Планнер будет открываться как отдельное приложение и работать без интернета.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: context.planner.inkMuted, height: 1.4),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.ios_share_rounded),
+                label: const Text('Понятно'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    markPwaInstallHintSeen();
   }
 
   List<DateTime> get _weekDays => List<DateTime>.generate(

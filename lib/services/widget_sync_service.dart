@@ -3,11 +3,14 @@ import 'package:flutter/services.dart';
 import '../models/planner_task.dart';
 
 class WidgetSyncService {
-  const WidgetSyncService();
+  const WidgetSyncService({this.enabled = true});
+
+  final bool enabled;
 
   static const _channel = MethodChannel('weekly_planner/widget');
 
   void setQuickAddHandler(Future<void> Function()? handler) {
+    if (!enabled) return;
     _channel.setMethodCallHandler(
       handler == null
           ? null
@@ -18,6 +21,7 @@ class WidgetSyncService {
   }
 
   Future<bool> consumeQuickAddLaunch() async {
+    if (!enabled) return false;
     try {
       return await _channel.invokeMethod<bool>('consumeQuickAddLaunch') ??
           false;
@@ -27,6 +31,7 @@ class WidgetSyncService {
   }
 
   Future<void> sync(List<PlannerTask> tasks) async {
+    if (!enabled) return;
     final now = DateTime.now();
     final today =
         tasks.where((task) {

@@ -12,6 +12,7 @@ import 'services/reminder_service.dart';
 import 'services/progress_store.dart';
 import 'services/task_store.dart';
 import 'services/extras_store.dart';
+import 'services/platform_services.dart';
 import 'services/widget_sync_service.dart';
 
 Future<void> main() async {
@@ -25,10 +26,11 @@ Future<void> main() async {
     ),
   );
 
-  final store = FileTaskStore();
+  final platformServices = createPlatformAppServices();
+  final store = platformServices.taskStore;
   var tasks = await store.load();
-  final progressStore = FileProgressStore();
-  final extrasStore = FileExtrasStore();
+  final progressStore = platformServices.progressStore;
+  final extrasStore = platformServices.extrasStore;
   final extras = await extrasStore.load() ?? const PlannerExtras();
   var progress = await progressStore.load();
   if (progress == null) {
@@ -43,9 +45,10 @@ Future<void> main() async {
     await store.save(tasks);
     await progressStore.save(progress);
   }
-  ReminderScheduler reminders = LocalReminderScheduler();
+  ReminderScheduler reminders = platformServices.reminders;
   try {
     await reminders.initialize();
+    await reminders.restore(tasks);
   } on Object {
     reminders = const NoopReminderScheduler();
   }
@@ -59,7 +62,7 @@ Future<void> main() async {
       reminders: reminders,
       initialExtras: extras,
       extrasStore: extrasStore,
-      widgetSync: const WidgetSyncService(),
+      widgetSync: platformServices.widgetSync,
     ),
   );
 }

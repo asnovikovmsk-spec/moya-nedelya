@@ -1,13 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../models/planner_extras.dart';
 import '../models/planner_task.dart';
 import '../models/player_progress.dart';
+import 'backup_platform.dart';
 
 class PlannerBackup {
   const PlannerBackup({
@@ -59,29 +55,12 @@ class BackupService {
   }
 
   Future<void> share(PlannerBackup backup) async {
-    final directory = await getTemporaryDirectory();
     final stamp = DateTime.now().toIso8601String().substring(0, 10);
-    final file = File(
-      '${directory.path}${Platform.pathSeparator}moya_nedelya_$stamp.json',
-    );
-    await file.writeAsString(encode(backup), flush: true);
-    await SharePlus.instance.share(
-      ShareParams(
-        files: <XFile>[XFile(file.path, mimeType: 'application/json')],
-        subject: 'Резервная копия «Моя неделя»',
-        text: 'Сохраните файл в облако или отправьте на другое устройство.',
-      ),
-    );
+    await saveBackupText(encode(backup), fileName: 'moya_nedelya_$stamp.json');
   }
 
   Future<PlannerBackup?> pickAndRead() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const <String>['json'],
-      withData: false,
-    );
-    final path = result?.files.single.path;
-    if (path == null) return null;
-    return decode(await File(path).readAsString());
+    final source = await pickBackupText();
+    return source == null ? null : decode(source);
   }
 }

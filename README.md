@@ -1,17 +1,44 @@
-# weekly_task_manager
+# Моя неделя
 
-A new Flutter project.
+Кроссплатформенный планнер задач на Flutter для Android и iPhone PWA.
 
-## Getting Started
+## Возможности
 
-This project is a starting point for a Flutter application.
+- недельный и месячный планы с drag-and-drop;
+- приоритеты, лимиты переноса и ограничения дня;
+- повторяющиеся задачи, чек-листы, шаблоны и направления;
+- фокус-режим, серии продуктивности, уровни и достижения;
+- аналитика, недельный итог и магазин пользовательских наград;
+- светлая и тёмная темы;
+- экспорт и импорт JSON;
+- автономная работа PWA и установка на экран «Домой» iPhone.
 
-A few resources to get you started if this is your first Flutter project:
+## Android
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+flutter build apk --release
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Готовый APK находится в `build/app/outputs/flutter-apk/app-release.apk`.
+
+## Web / PWA
+
+```powershell
+flutter build web --release
+```
+
+Статическая PWA-сборка находится в `build/web`. Для корректной работы
+Service Worker и офлайн-кэша её нужно размещать через HTTPS.
+
+Для локальной проверки:
+
+```powershell
+python -m http.server 8080 --directory build/web
+```
+
+На iPhone откройте HTTPS-адрес в Safari, нажмите «Поделиться» и выберите
+«На экран Домой». Задачи и настройки хранятся локально в браузере. Для
+переноса данных между Android и PWA используйте экспорт и импорт JSON.
+
+Браузерные напоминания работают, пока PWA открыто. Доставка уведомлений при
+полностью закрытом приложении потребует отдельного Web Push-сервера.

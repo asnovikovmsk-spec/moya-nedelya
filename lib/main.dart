@@ -12,6 +12,8 @@ import 'services/reminder_service.dart';
 import 'services/progress_store.dart';
 import 'services/task_store.dart';
 import 'services/extras_store.dart';
+import 'services/backup_service.dart';
+import 'services/cloud_sync_service.dart';
 import 'services/platform_services.dart';
 import 'services/widget_sync_service.dart';
 
@@ -31,7 +33,7 @@ Future<void> main() async {
   var tasks = await store.load();
   final progressStore = platformServices.progressStore;
   final extrasStore = platformServices.extrasStore;
-  final extras = await extrasStore.load() ?? const PlannerExtras();
+  var extras = await extrasStore.load() ?? const PlannerExtras();
   var progress = await progressStore.load();
   if (progress == null) {
     progress = PlayerProgress.fromCompletedTasks(tasks);
@@ -44,6 +46,24 @@ Future<void> main() async {
         .toList();
     await store.save(tasks);
     await progressStore.save(progress);
+  }
+  final cloudSync = await initializeCloudSyncService();
+  if (cloudSync.signedIn) {
+    final remote = await cloudSync.pull();
+    if (remote != null) {
+      tasks = remote.tasks;
+      progress = remote.progress;
+      extras = remote.extras;
+      await Future.wait([
+        store.save(tasks),
+        progressStore.save(progress),
+        extrasStore.save(extras),
+      ]);
+    } else {
+      await cloudSync.push(
+        PlannerBackup(tasks: tasks, progress: progress, extras: extras),
+      );
+    }
   }
   ReminderScheduler reminders = platformServices.reminders;
   try {
@@ -63,6 +83,7 @@ Future<void> main() async {
       initialExtras: extras,
       extrasStore: extrasStore,
       widgetSync: platformServices.widgetSync,
+      cloudSync: cloudSync,
     ),
   );
 }
@@ -78,6 +99,7 @@ class WeeklyPlannerApp extends StatefulWidget {
     this.initialExtras = const PlannerExtras(),
     this.extrasStore,
     this.widgetSync = const WidgetSyncService(),
+    this.cloudSync,
   });
 
   final List<PlannerTask> initialTasks;
@@ -88,6 +110,7 @@ class WeeklyPlannerApp extends StatefulWidget {
   final PlannerExtras initialExtras;
   final ExtrasStore? extrasStore;
   final WidgetSyncService widgetSync;
+  final CloudSyncService? cloudSync;
 
   @override
   State<WeeklyPlannerApp> createState() => _WeeklyPlannerAppState();
@@ -95,11 +118,13 @@ class WeeklyPlannerApp extends StatefulWidget {
 
 class _WeeklyPlannerAppState extends State<WeeklyPlannerApp> {
   late bool _darkMode;
+  late final CloudSyncService _cloudSync;
   bool _showWelcome = true;
 
   @override
   void initState() {
     super.initState();
+    _cloudSync = widget.cloudSync ?? NoopCloudSyncService();
     _darkMode = widget.initialExtras.darkMode;
     _applySystemTheme();
   }
@@ -124,6 +149,12 @@ class _WeeklyPlannerAppState extends State<WeeklyPlannerApp> {
     if (_darkMode == darkMode) return;
     setState(() => _darkMode = darkMode);
     _applySystemTheme();
+  }
+
+  @override
+  void dispose() {
+    _cloudSync.dispose();
+    super.dispose();
   }
 
   @override
@@ -172,6 +203,7 @@ class _WeeklyPlannerAppState extends State<WeeklyPlannerApp> {
                       widget.extrasStore ??
                       MemoryExtrasStore(widget.initialExtras),
                   widgetSync: widget.widgetSync,
+                  cloudSync: _cloudSync,
                   onThemeChanged: _changeTheme,
                 ),
         ),

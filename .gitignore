@@ -33,6 +33,12 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Local service configuration and credentials
+.env
+.env.*
+!.env.example
+supabase/.temp/
+
 # Symbolication related
 app.*.symbols
 

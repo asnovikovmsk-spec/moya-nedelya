@@ -15,6 +15,7 @@ import '../services/reminder_service.dart';
 import '../services/task_store.dart';
 import '../services/extras_store.dart';
 import '../services/backup_service.dart';
+import '../services/cloud_sync_service.dart';
 import '../services/widget_sync_service.dart';
 import '../widgets/task_editor_sheet.dart';
 import '../widgets/task_visuals.dart';
@@ -23,6 +24,7 @@ import '../widgets/planner_guide_sheet.dart';
 import '../widgets/planner_features_sheet.dart';
 import '../widgets/tag_visuals.dart';
 import '../widgets/reward_shop_sheet.dart';
+import '../widgets/cloud_sync_sheet.dart';
 
 enum _PlannerView { week, month }
 
@@ -37,6 +39,7 @@ class WeeklyPlannerScreen extends StatefulWidget {
     required this.initialExtras,
     required this.extrasStore,
     required this.widgetSync,
+    required this.cloudSync,
     required this.onThemeChanged,
   });
 
@@ -48,6 +51,7 @@ class WeeklyPlannerScreen extends StatefulWidget {
   final PlannerExtras initialExtras;
   final ExtrasStore extrasStore;
   final WidgetSyncService widgetSync;
+  final CloudSyncService cloudSync;
   final ValueChanged<bool> onThemeChanged;
 
   @override
@@ -62,6 +66,9 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
   late DateTime _monthStart;
   DateTime? _pinnedDate;
   Timer? _dayChangeTimer;
+  Timer? _cloudPushTimer;
+  StreamSubscription<PlannerBackup>? _remoteBackupSubscription;
+  StreamSubscription<CloudAuthSnapshot>? _authSubscription;
   bool _backlogExpanded = true;
   _PlannerView _view = _PlannerView.week;
   String? _tagFilterId;
@@ -79,6 +86,12 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
       if (mounted) await _quickAdd();
     });
     unawaited(widget.widgetSync.sync(_tasks));
+    _remoteBackupSubscription = widget.cloudSync.remoteBackups.listen(
+      _applyCloudBackup,
+    );
+    _authSubscription = widget.cloudSync.authChanges.listen((auth) {
+      if (auth.signedIn && mounted) unawaited(_syncNow());
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (await widget.widgetSync.consumeQuickAddLaunch() && mounted) {
         await _quickAdd();
@@ -92,6 +105,9 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
   @override
   void dispose() {
     _dayChangeTimer?.cancel();
+    _cloudPushTimer?.cancel();
+    _remoteBackupSubscription?.cancel();
+    _authSubscription?.cancel();
     widget.widgetSync.setQuickAddHandler(null);
     super.dispose();
   }
@@ -605,6 +621,55 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
     await _persistExtras();
   }
 
+  PlannerBackup get _currentBackup => PlannerBackup(
+    tasks: List<PlannerTask>.of(_tasks),
+    progress: _progress,
+    extras: _extras,
+  );
+
+  void _queueCloudSync() {
+    if (!widget.cloudSync.signedIn) return;
+    _cloudPushTimer?.cancel();
+    _cloudPushTimer = Timer(const Duration(milliseconds: 650), () {
+      unawaited(widget.cloudSync.push(_currentBackup));
+    });
+  }
+
+  Future<void> _syncNow() async {
+    if (!widget.cloudSync.signedIn) return;
+    final remote = await widget.cloudSync.pull();
+    if (!mounted) return;
+    if (remote == null) {
+      await widget.cloudSync.push(_currentBackup);
+      return;
+    }
+    await _applyCloudBackup(remote);
+  }
+
+  Future<void> _applyCloudBackup(PlannerBackup backup) async {
+    if (!mounted) return;
+    for (final task in _tasks) {
+      await widget.reminders.cancel(task.notificationId);
+    }
+    if (!mounted) return;
+    setState(() {
+      _tasks = List<PlannerTask>.of(backup.tasks);
+      _progress = backup.progress;
+      _extras = backup.extras;
+      _tagFilterId = null;
+    });
+    widget.onThemeChanged(backup.extras.darkMode);
+    await Future.wait([
+      widget.store.save(_tasks),
+      widget.progressStore.save(_progress),
+      widget.extrasStore.save(_extras),
+      widget.widgetSync.sync(_tasks),
+    ]);
+    for (final task in _tasks) {
+      await _scheduleIfNeeded(task);
+    }
+  }
+
   Future<void> _exportBackup() async {
     try {
       await const BackupService().share(
@@ -1072,6 +1137,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
     try {
       await widget.store.save(List<PlannerTask>.of(_tasks));
       await widget.widgetSync.sync(_tasks);
+      _queueCloudSync();
     } on Object {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1083,6 +1149,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
   Future<void> _persistExtras() async {
     try {
       await widget.extrasStore.save(_extras);
+      _queueCloudSync();
     } on Object {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1094,6 +1161,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
   Future<void> _persistProgress() async {
     try {
       await widget.progressStore.save(_progress);
+      _queueCloudSync();
     } on Object {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1344,7 +1412,7 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                     Padding(
                       padding: EdgeInsets.fromLTRB(20, 4, 20, 6),
                       child: Text(
-                        'РЕЗЕРВНОЕ КОПИРОВАНИЕ',
+                        'ОБЛАКО И КОПИИ',
                         style: TextStyle(
                           fontSize: 11,
                           letterSpacing: .7,
@@ -1352,6 +1420,23 @@ class _WeeklyPlannerScreenState extends State<WeeklyPlannerScreen> {
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
+                    ),
+                    _DrawerTile(
+                      icon: widget.cloudSync.signedIn
+                          ? Icons.cloud_done_rounded
+                          : Icons.cloud_sync_rounded,
+                      title: 'Синхронизация',
+                      subtitle: widget.cloudSync.signedIn
+                          ? widget.cloudSync.userEmail ?? 'Аккаунт подключён'
+                          : 'iPhone, Android и браузер',
+                      onTap: () {
+                        Navigator.pop(context);
+                        showCloudSyncSheet(
+                          context,
+                          service: widget.cloudSync,
+                          onSyncNow: _syncNow,
+                        );
+                      },
                     ),
                     _DrawerTile(
                       icon: Icons.cloud_upload_outlined,

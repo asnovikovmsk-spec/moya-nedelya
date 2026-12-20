@@ -2,6 +2,9 @@
 
 Кроссплатформенный планнер задач на Flutter для Android и iPhone PWA.
 
+- Репозиторий: https://github.com/asnovikovmsk-spec/moya-nedelya
+- PWA: https://asnovikovmsk-spec.github.io/moya-nedelya/
+
 ## Возможности
 
 - недельный и месячный планы с drag-and-drop;

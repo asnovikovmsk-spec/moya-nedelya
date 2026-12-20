@@ -8,19 +8,17 @@ PWA. Заполняйте только адреса и логины, не явл
 
 | Назначение | Сервис | Адрес |
 | --- | --- | --- |
-| Исходный код и сборка | GitHub | `https://github.com/<GITHUB_LOGIN>/<REPOSITORY>` |
-| Установочная PWA | GitHub Pages | `https://<GITHUB_LOGIN>.github.io/<REPOSITORY>/` |
-| База, вход, Realtime | Supabase | `https://supabase.com/dashboard/project/<PROJECT_REF>` |
+| Исходный код и сборка | GitHub | `https://github.com/asnovikovmsk-spec/moya-nedelya` |
+| Установочная PWA | GitHub Pages | `https://asnovikovmsk-spec.github.io/moya-nedelya/` |
+| База, вход, Realtime | Supabase | `https://supabase.com/dashboard/project/utfrigeoswgmnenryzct` |
 | SQL-схема | Репозиторий | `supabase/migrations/202612160001_create_planner_snapshots.sql` |
 | Автосборка | Репозиторий | `.github/workflows/deploy-pages.yml` |
-
-После создания сервисов замените угловые скобки фактическими значениями.
 
 ## Учётные записи
 
 ### GitHub
 
-- Логин: задаёт и хранит пользователь.
+- Логин: `asnovikovmsk-spec`.
 - Email: задаёт и хранит пользователь в GitHub.
 - Пароль: создаёт пользователь; в проекте и этом документе не хранится.
 - Двухфакторная аутентификация: рекомендуется; резервные коды хранит только
@@ -33,10 +31,16 @@ PWA. Заполняйте только адреса и логины, не явл
 Supabase нет: доступ определяется аккаунтом GitHub. Если выбран вход по email и
 паролю, пароль создаёт и хранит пользователь, а не приложение.
 
-- Организация: `<SUPABASE_ORGANIZATION>`
-- Проект: `<SUPABASE_PROJECT_NAME>`
-- Project ref: `<PROJECT_REF>`
-- Dashboard: `https://supabase.com/dashboard/project/<PROJECT_REF>`
+- Организация: `Moya Nedelya` (`pdstrhovywrkticsmpbe`).
+- Проект: `moya-nedelya`.
+- Project ref: `utfrigeoswgmnenryzct`.
+- Dashboard: `https://supabase.com/dashboard/project/utfrigeoswgmnenryzct`.
+- Project URL: `https://utfrigeoswgmnenryzct.supabase.co`.
+- Вход владельца: через GitHub `asnovikovmsk-spec`; отдельного пароля Supabase
+  нет.
+- Пароль базы данных: создан и сохранён владельцем в менеджере паролей как
+  `Supabase / Moya Nedelya / Database password`; в репозитории и у ассистента
+  не хранится.
 - Тариф: Free. Не добавляйте платные Compute, Custom Domain, PITR или Pro без
   отдельного подтверждения владельца.
 
@@ -70,10 +74,10 @@ Supabase нет: доступ определяется аккаунтом GitHub
    `supabase/migrations/202612160001_create_planner_snapshots.sql`.
 4. Откройте Authentication → URL Configuration.
 5. Site URL:
-   `https://<GITHUB_LOGIN>.github.io/<REPOSITORY>/`
+   `https://asnovikovmsk-spec.github.io/moya-nedelya/`
 6. Additional Redirect URLs:
-   - `https://<GITHUB_LOGIN>.github.io/<REPOSITORY>/**`
-   - `ru.weeklyplanner.weekly_task_manager://login-callback/`
+   - `https://asnovikovmsk-spec.github.io/moya-nedelya/**`
+   - `moyanedelya://login-callback/`
 7. В Authentication → Providers оставьте Email включённым.
 
 RLS-политики разрешают чтение и изменение строки только тому пользователю,

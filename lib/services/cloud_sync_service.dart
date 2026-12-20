@@ -175,7 +175,7 @@ class SupabaseCloudSyncService implements CloudSyncService {
     try {
       final redirect = kIsWeb
           ? (_webAppUrl.isEmpty ? Uri.base.origin : _webAppUrl)
-          : 'ru.weeklyplanner.weekly_task_manager://login-callback/';
+          : 'moyanedelya://login-callback/';
       await _client.auth.signInWithOtp(
         email: normalized,
         emailRedirectTo: redirect,

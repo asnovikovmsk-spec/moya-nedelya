@@ -628,6 +628,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Проверить маленький экран'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Проверить маленький экран'));
       await tester.pumpAndSettle();
 

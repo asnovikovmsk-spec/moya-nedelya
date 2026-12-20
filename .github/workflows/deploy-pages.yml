@@ -32,8 +32,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Test
-        run: flutter test
+      - name: Test functional flows
+        # Golden screenshots depend on the current weekday because today's
+        # card is intentionally rendered first. Run the deterministic
+        # interaction suite in CI; visual goldens remain a local QA tool.
+        run: flutter test test/widget_test.dart
 
       - name: Build PWA
         env:

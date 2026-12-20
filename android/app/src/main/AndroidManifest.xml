@@ -35,7 +35,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="ru.weeklyplanner.weekly_task_manager"
+                    android:scheme="moyanedelya"
                     android:host="login-callback" />
             </intent-filter>
         </activity>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moya-nedelya-v2.4.1';
+const CACHE_NAME = 'moya-nedelya-v2.4.2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((response) => {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
     requestUrl.pathname.endsWith('/flutter_bootstrap.js')
   ) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((response) => {
           if (response && response.status === 200 && response.type !== 'opaque') {
             const copy = response.clone();

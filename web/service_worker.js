@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moya-nedelya-v2.4.0';
+const CACHE_NAME = 'moya-nedelya-v2.4.1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -45,6 +45,28 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // The compiled application and bootstrap can change without changing this
+  // service-worker file (for example when CI injects new dart-defines). Always
+  // check the network first for them, while keeping the last successful copy
+  // available for offline launches.
+  if (
+    requestUrl.pathname.endsWith('/main.dart.js') ||
+    requestUrl.pathname.endsWith('/flutter_bootstrap.js')
+  ) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type !== 'opaque') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
     );
     return;
   }
